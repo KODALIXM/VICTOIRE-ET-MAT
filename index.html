@@ -7,12 +7,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
 <style>
 /* Mise en page : écrans empilés, plateau carré pleine largeur, navigation basse fixe.
-   Règle 60/30/10 : 60 % marine (fonds, panneaux) · 30 % ivoire et bleu ardoise (plateau, textes) · 10 % or (indices, actions). */
+   Identité 60/30/10 : 60 % noir profond (fonds) · 30 % charbon/ivoire (surfaces et lisibilité) · 10 % champagne (actions et détails). */
 :root{
-  --navy:#12203A; --navy-2:#1A2D4D; --navy-3:#2A4570;
-  --ivory:#EDE6D3; --ivory-dim:#B7B2A4; --slate:#6B87AD; --sq-l:#E9E1CC;
-  --gold:#F2B134; --gold-ink:#2A1C00;
-  --good:#5BC27D; --bad:#E5604D;
+  --navy:#080808; --navy-2:#24211E; --navy-3:rgba(242,237,230,.16);
+  --ivory:#F2EDE6; --ivory-dim:#A9A39B; --slate:#211E1A; --sq-l:#D8C7AE;
+  --gold:#C8B295; --gold-ink:#17130F;
+  --good:#A8B6A0; --bad:#B98C83;
   --f-display:'Cinzel',Georgia,'Times New Roman',serif;
   --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:dark;
@@ -321,9 +321,9 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
 .tariff-carousel{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;perspective:900px;perspective-origin:50% 40%;padding:18px calc(50% - 132px) 26px;margin:6px -14px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .tariff-carousel::-webkit-scrollbar{display:none}
 .tariff-carousel:focus-visible{outline:2px solid var(--gold);outline-offset:-4px;border-radius:12px}
-.tariff-card{flex:0 0 264px;scroll-snap-align:center;position:relative;border-radius:22px;padding:1px;margin:0 -12px;background:linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 40%,rgba(255,255,255,.12));box-shadow:0 22px 40px -18px rgba(0,0,0,.7);will-change:transform,opacity;transition:box-shadow .3s}
-.tariff-card-in{position:relative;border-radius:21px;padding:20px 18px;background:linear-gradient(165deg,#223a62 0%,#16264a 60%,#101c36 100%);min-height:330px;display:flex;flex-direction:column;overflow:hidden}
-.tariff-card-sh{position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:2;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.07) 48%,transparent 60%)}
+.tariff-card{flex:0 0 264px;scroll-snap-align:center;position:relative;border-radius:22px;padding:1px;margin:0 -12px;background:linear-gradient(150deg,rgba(242,237,230,.24),rgba(200,178,149,.10) 42%,rgba(242,237,230,.16));box-shadow:0 24px 48px -20px rgba(0,0,0,.78);will-change:transform,opacity;transition:box-shadow .3s,border-color .3s}
+.tariff-card-in{position:relative;border-radius:21px;padding:20px 18px;background:linear-gradient(155deg,#302C26 0%,#24211E 52%,#151412 100%);min-height:330px;display:flex;flex-direction:column;overflow:hidden}
+.tariff-card-sh{position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:2;background:linear-gradient(115deg,transparent 30%,rgba(242,237,230,.10) 47%,transparent 62%)}
 .tariff-card-k{font:700 11px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .tariff-card h3{font:800 20px var(--f-display);margin:8px 0 2px;color:var(--ivory)}
 .tariff-card .tariff-price b{font:800 32px var(--f-display);color:var(--ivory)}
@@ -334,9 +334,9 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
 .tariff-card li:before{content:"";position:absolute;left:2px;top:5px;width:8px;height:5px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
 .tariff-card .tariff-action{display:block;width:100%;min-height:44px;border-radius:12px;border:0;background:var(--gold);color:var(--gold-ink);font:800 13px var(--f-body);cursor:pointer}
 .tariff-card .tariff-action:disabled{background:rgba(255,255,255,.1);color:var(--ivory);opacity:1;cursor:default}
-.tariff-card.max .tariff-card-in{background:linear-gradient(165deg,#244b7a 0%,#173360 60%,#10244a 100%)}
-.tariff-card.plus{background:linear-gradient(150deg,#ffe29a,#F2B134 35%,#8a5a00 75%,#f6d27a)}
-.tariff-card.plus .tariff-card-in{background:linear-gradient(165deg,#2c2a3e 0%,#1a1830 55%,#0f0e1f 100%)}
+.tariff-card.max .tariff-card-in{background:linear-gradient(155deg,#34302A 0%,#24211E 54%,#151412 100%)}
+.tariff-card.plus{background:linear-gradient(145deg,#F2E2C9,#C8B295 42%,#8D7658 76%,#E8D3B5)}
+.tariff-card.plus .tariff-card-in{background:linear-gradient(155deg,#302A22 0%,#211E1A 56%,#11100F 100%)}
 .tariff-dots{display:flex;justify-content:center;gap:8px;margin:0 0 8px}
 .tariff-dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:var(--navy-3);cursor:pointer}
 .tariff-dots button.on{width:22px;background:var(--gold)}
@@ -408,6 +408,20 @@ h4{color:var(--gold);letter-spacing:.16em}
 }
 #music-toggle[aria-pressed="true"]{color:#C8B295;border-color:#C8B295}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Finition globale : surfaces cohérentes, accents champagne réservés aux actions. */
+.tariff-card-in{border:1px solid rgba(242,237,230,.09);box-shadow:inset 0 1px rgba(255,255,255,.055),0 16px 34px rgba(0,0,0,.24)}
+.tariff-card.plus{box-shadow:0 18px 42px rgba(0,0,0,.48),0 0 0 1px rgba(200,178,149,.26)}
+.tariff-card .tariff-price b{color:#F2EDE6}
+.tariff-card .tariff-elo{background:rgba(200,178,149,.13);color:#D8C7AE}
+.tariff-card .tariff-action{background:linear-gradient(135deg,#D8C7AE,#C8B295);box-shadow:0 6px 18px rgba(200,178,149,.14)}
+.tariff-card .tariff-action:focus-visible,#music-toggle:focus-visible,.nav button:focus-visible{outline:2px solid #E8D3B5;outline-offset:3px}
+.tariff-dots button{background:rgba(242,237,230,.22)}
+.tariff-dots button.on{background:#C8B295}
+.panel,.prog,.press,.hcard,.box,.nav,.ph,.call,.fiche-list div,.kpis>div{box-shadow:0 14px 38px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)}
+.btn.pri{background:linear-gradient(135deg,#D8C7AE,#C8B295);color:#17130F;border-color:#C8B295}
+.btn:not(.pri):hover,.seg button:hover{border-color:rgba(200,178,149,.55)}
 
 </style>
 </head>
@@ -2081,9 +2095,9 @@ $('#pr-chart').addEventListener('pointerleave',resetPt);
 
 /* ===== Scènes de résultat en 3D ===== */
 const THEMES={
-  win:{back:[104,70,8],front:[252,203,96],glow:'242,177,52'},
-  draw:{back:[64,80,106],front:[214,222,236],glow:'183,178,164'},
-  loss:{back:[20,32,56],front:[104,128,166],glow:'229,96,77'}
+  win:{back:[72,52,29],front:[232,204,158],glow:'200,178,149'},
+  draw:{back:[61,56,49],front:[207,198,183],glow:'169,163,155'},
+  loss:{back:[45,30,28],front:[160,112,101],glow:'185,140,131'}
 };
 function frontExtras(th){
   let x='<g clip-path="url(#kclip)"><rect class="shine" x="-34" y="-10" width="22" height="150"/></g>';
@@ -2148,7 +2162,7 @@ function startFX(th){
   const W=cv.width=Math.round(innerWidth*dpr),H=cv.height=Math.round(innerHeight*dpr);
   const ps=[];let alive=true,raf=0,burst1=false,burst2=false;
   const t0=performance.now();
-  const cols=['#F2B134','#FFD983','#EDE6D3','#6B87AD','#B7B2A4','#F6C65B'];
+  const cols=['#C8B295','#E8D3B5','#F2EDE6','#A9A39B','#B98C83','#D8C7AE'];
   const burst=(n,cx,cy)=>{
     for(let i=0;i<n;i++){
       const a=-Math.PI/2+(Math.random()-.5)*2.3,sp=(6+Math.random()*11)*dpr;
@@ -2156,7 +2170,7 @@ function startFX(th){
     }
   };
   const rain=()=>{ps.push({x:Math.random()*W,y:-20*dpr,vx:(Math.random()-.5)*1.2*dpr,vy:(1+Math.random()*2.2)*dpr,w:(5+Math.random()*6)*dpr,h:(8+Math.random()*8)*dpr,r:Math.random()*6,vr:(Math.random()-.5)*.25,ph:Math.random()*6,dph:.07+Math.random()*.16,c:cols[Math.floor(Math.random()*cols.length)],g:.015*dpr,dr:.998});};
-  const ember=()=>{ps.push({x:Math.random()*W,y:H+10*dpr,vx:(Math.random()-.5)*.5*dpr,vy:-(.5+Math.random()*1.3)*dpr,s:(1.2+Math.random()*2.6)*dpr,a:.9,ph:Math.random()*6,c:Math.random()<.65?'229,96,77':'237,230,211'});};
+  const ember=()=>{ps.push({x:Math.random()*W,y:H+10*dpr,vx:(Math.random()-.5)*.5*dpr,vy:-(.5+Math.random()*1.3)*dpr,s:(1.2+Math.random()*2.6)*dpr,a:.9,ph:Math.random()*6,c:Math.random()<.65?'185,140,131':'242,237,230'});};
   function frame(now){
     if(!alive)return;
     const t=(now-t0)/1000;
