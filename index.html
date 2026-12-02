@@ -428,17 +428,13 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
       <div><h2>Tarifs</h2><p class="muted">Ton Pass fixe la zone d'Elo où tes points comptent. Aucun compte à créer.</p></div>
       <div class="panel" id="ps-me"></div>
       <div id="ps-list" style="display:grid;gap:12px"></div>
-      <div class="panel sim">
-        <h4 style="margin-top:0">Teste le modèle Elo</h4>
-        <label for="sm-r" class="muted" style="font-size:13px">Elo de l'adversaire : <b id="sm-o" style="color:var(--ivory)"></b></label>
-        <input id="sm-r" type="range" min="400" max="3600" step="50" value="800">
-        <div class="sk">
-          <div><span class="muted">Chance de gagner</span><b id="sm-p">–</b></div>
-          <div><span class="muted">Si tu gagnes</span><b class="g" id="sm-w">–</b></div>
-          <div><span class="muted">Si nulle</span><b id="sm-d">–</b></div>
-          <div><span class="muted">Si tu perds</span><b class="r" id="sm-l">–</b></div>
-        </div>
-        <p class="muted" id="sm-n" style="font-size:12px;margin-top:10px"></p>
+      <div class="panel sim" id="elo-test-panel">
+        <h4 style="margin-top:0">Évalue ton propre Elo</h4>
+        <p class="muted" style="font-size:13px">Choisis un niveau cible. Hibou règle Stockfish pour jouer contre toi à cette force. Le résultat contribue à ton estimation Elo ; plusieurs parties sont nécessaires pour une estimation plus stable.</p>
+        <label for="elo-target" class="muted" style="font-size:13px">Niveau cible du test : <b id="elo-target-label" style="color:var(--gold)">1 200 Elo</b></label>
+        <input id="elo-target" type="range" min="400" max="3190" step="50" value="1200">
+        <p class="muted" id="elo-engine-note" style="font-size:12px">Stockfish 19 ajuste sa force au niveau choisi. La plage native Elo du moteur commence à 1 320.</p>
+        <button type="button" class="btn pri" id="start-elo-test" style="width:100%;margin-top:10px">Commencer mon test Elo</button>
       </div>
     </div>
   </section>
@@ -548,8 +544,15 @@ function sfInit(){
   });
   return SF.loading;
 }
-async function sfAnalyze(s,movetime){
+async function sfAnalyze(s,movetime,opts){
   const ok=await sfInit();if(!ok||!SF.worker||SF.pending)return null;
+  const o=opts||{},skill=Math.max(0,Math.min(19,Number.isFinite(o.skill)?o.skill:engineSkill()));
+  SF.worker.postMessage('setoption name UCI_LimitStrength value false');
+  SF.worker.postMessage('setoption name Skill Level value '+skill);
+  if(Number.isFinite(o.elo)&&o.elo>=1320){
+    SF.worker.postMessage('setoption name UCI_LimitStrength value true');
+    SF.worker.postMessage('setoption name UCI_Elo value '+Math.max(1320,Math.min(3190,Math.round(o.elo))));
+  }
   return new Promise(resolve=>{
     const job={state:s,resolve,score:0,depth:0,nodes:0,pv:[],mate:0,mated:false,timer:null};
     SF.pending=job;
@@ -1218,10 +1221,11 @@ function mkGame(user,lv,man){
   return {s,user,level:lv,manual:man,moves:[],fiche:[],keys:[posKey(s)],hh:[hashOf(s)],st:{mv:0,wk:0},snaps:[],over:null,sel:-1,leg:legal(s),coach:null,
     lastOpp:null,lastMv:null,oppInfo:null,busy:false,weak:null,showHint:true,saved:false,eval:0,thr:[],pending:null};
 }
-function startGame(user){
+function startGame(user,testTarget){
   if(!useGame()){limitBox();return;}
   G=mkGame(user,level,manual);
-  G.oe=manual?oppElo:null;
+  G.testElo=Number.isFinite(testTarget)?testTarget:null;
+  G.oe=G.testElo||(manual?oppElo:null);
   renderQuota();
   G.thr=computeThr();
   show('game');
@@ -1279,16 +1283,22 @@ async function refine(co){
 }
 
 /* ----- Adversaire ordinateur ----- */
-function pickOpp(){
-  if(G.level===2){const r=e2think(G.s,900,12,G.hh.slice(0,-1));if(r)return r.best;}
-  const sc=rootScores(G.s,[1,2,3][G.level]);
-  const best=sc[0].sc,tol=[160,30,6][G.level];
-  const pool=sc.filter(e=>e.sc>=best-tol).slice(0,G.level===0?6:4);
+async function pickOpp(){
+  const g=G,requested=g.testElo;
+  const skill=requested
+    ?Math.max(0,Math.min(8,Math.round((requested-400)/(1319-400)*8)))
+    :Math.max(engineSkill(),[5,10,16][g.level||0]);
+  const r=await sfAnalyze(g.s,requested?1400:1000,requested?{elo:requested,skill}:{skill});
+  if(g!==G)return null;
+  if(r&&r.best)return r.best;
+  if(g.level===2){const q=e2think(g.s,900,12,g.hh.slice(0,-1));if(q)return q.best;}
+  const sc=rootScores(g.s,[1,2,3][g.level||0]),best=sc[0].sc,tol=[160,30,6][g.level||0];
+  const pool=sc.filter(e=>e.sc>=best-tol).slice(0,(g.level||0)===0?6:4);
   return pool[Math.floor(Math.random()*pool.length)].m;
 }
 function oppTurn(){
   const g=G;g.busy=true;render();
-  setTimeout(()=>{if(g!==G)return;const m=pickOpp();g.busy=false;playMove(m);},550);
+  setTimeout(async()=>{if(g!==G)return;const m=await pickOpp();if(g!==G)return;g.busy=false;if(m)playMove(m);else render();},550);
 }
 
 /* ----- Jouer un coup (moi ou l'adversaire saisi) ----- */
@@ -1380,7 +1390,7 @@ function onSquare(i){
 function render(){if(!G)return;renderTop();renderBoard();renderCoach();renderFiche();}
 function renderTop(){
   const g=G,cur=g.s.turn;
-  $('#g-side').textContent=(g.user==='w'?'Blancs':'Noirs')+' · '+(g.manual?'Adversaire réel':LEVELS[g.level]);
+  $('#g-side').textContent=(g.user==='w'?'Blancs':'Noirs')+' · '+(g.testElo?'Test Elo · cible '+g.testElo:(g.manual?'Adversaire réel':LEVELS[g.level]));
   let st;
   if(g.over)st='Partie terminée';
   else if(g.busy&&!g.manual&&cur!==g.user)st='L\'adversaire joue…';
@@ -1690,10 +1700,10 @@ logoTimer=setTimeout(endLogo,4300);
 /* ===== Tarifs, Pass et quota ===== */
 const START_ELO=800,ELO_MIN=400,ELO_MAX=3600,FREE_DAILY=5;
 const PASSES=[
-  {id:'free',name:'Gratuit',price:0,min:400,max:1000,daily:FREE_DAILY,feats:[FREE_DAILY+' parties par jour','Elo compté jusqu\'à 1 000','Coach et historique inclus']},
-  {id:'simple',name:'Pass Simple',price:2000,min:400,max:1000,daily:0,feats:['Parties illimitées','Zone Elo 400 – 1 000','Coach et historique inclus']},
-  {id:'max',name:'Pass Max',price:4000,min:1000,max:2000,daily:0,feats:['Parties illimitées','Zone Elo 1 000 – 2 000','Zone du Pass Simple incluse']},
-  {id:'plus',name:'Pass Premium Plus',price:10000,min:2000,max:3600,daily:0,feats:['Parties illimitées','Zone Elo 2 000 – 3 600','Zones Simple et Max incluses']}
+  {id:'free',name:'Gratuit',price:0,min:400,max:1000,daily:FREE_DAILY,feats:[FREE_DAILY+' parties par jour','Elo compté jusqu\'à 1 000','Stockfish · niveau 6 / 19']},
+  {id:'simple',name:'Pass Simple',price:2000,min:400,max:1000,daily:0,feats:['Parties illimitées','Zone Elo 400 – 1 000','Stockfish · niveau 10 / 19']},
+  {id:'max',name:'Pass Max',price:4000,min:1000,max:2000,daily:0,feats:['Parties illimitées','Zone Elo 1 000 – 2 000','Stockfish · niveau 15 / 19']},
+  {id:'plus',name:'Pass Premium Plus',price:10000,min:2000,max:3600,daily:0,feats:['Parties illimitées','Zone Elo 2 000 – 3 600','Stockfish · niveau 19 / 19']}
 ];
 const PKEY='vem_pass_v1',QKEY='vem_quota_v1';
 let pmem=null,qmem=null,oppElo=null;
@@ -1702,8 +1712,10 @@ const fmt=n=>n.toLocaleString('fr-FR');
 const zone=p=>fmt(p.min)+' – '+fmt(p.max);
 const passById=id=>PASSES.find(p=>p.id===id)||PASSES[0];
 function curPass(){let id=pmem;try{id=localStorage.getItem(PKEY)||id;}catch(e){}return passById(id);}
+function engineSkill(){return ({free:6,simple:10,max:15,plus:19})[curPass().id]||6;}
 function setPass(id){
   pmem=id;try{localStorage.setItem(PKEY,id);}catch(e){}
+  if(SF.ready&&SF.worker)SF.worker.postMessage('setoption name Skill Level value '+engineSkill());
   renderQuota();renderPass();
 }
 const recPass=elo=>PASSES.find(p=>p.id!=='free'&&p.max>elo)||PASSES[3];
@@ -1786,28 +1798,31 @@ function renderPass(){
       :'Pass conseillé pour ton Elo : '+rec.name+' (zone '+zone(rec)+').')+'</p>';
   $('#ps-list').innerHTML='<div class="tariff-carousel" id="tariff-carousel" tabindex="0" aria-label="Fais glisser pour parcourir les offres">'+PASSES.map((p,i)=>passCard(p,cur,rec,i)).join('')+'</div><div class="tariff-dots" id="tariff-dots">'+PASSES.map((p,i)=>'<button type="button" aria-label="Offre '+p.name+'" data-i="'+i+'"></button>').join('')+'</div>';
   initTariffCarousel();
-  $('#sm-r').value=Math.min(ELO_MAX,Math.max(ELO_MIN,Math.round(PS.elo/50)*50));
-  simUpdate();
-}
-function simUpdate(){
-  const elo=PS.elo,ro=+$('#sm-r').value,p=curPass(),k=kOf(elo,PS.n);
-  const f=res=>{const d0=eloDelta(elo,ro,res,PS.n);return {d:capped(elo,d0,p.max)-elo,d0};};
-  const w=f('win'),dr=f('draw'),l=f('loss');
-  $('#sm-o').textContent=ro;
-  $('#sm-p').textContent=Math.round(expected(elo,ro)*100)+' %';
-  $('#sm-w').textContent=sgn(w.d);$('#sm-d').textContent=sgn(dr.d);$('#sm-l').textContent=sgn(l.d);
-  $('#sm-n').textContent='Chance de gagner = 1 / (1 + 10^((Elo adversaire − ton Elo) / 400)). Gain = K × (résultat − chance), ici K = '+k+(PS.n<10?' (parties de lancement)':'')+'.'
-    +(w.d0>w.d?' Ton '+p.name+' plafonne le gain à '+fmt(p.max)+'.':'');
+  const target=$('#elo-target');
+  if(target){target.value=Math.min(3190,Math.max(400,Math.round(PS.elo/50)*50));$('#elo-target-label').textContent=fmt(Number(target.value))+' Elo';}
 }
 function askPass(id){
   const p=passById(id);
   box('<h3>'+p.name+'</h3><p class="muted">'+(p.id==='free'
     ?'Tu repasses à '+FREE_DAILY+' parties par jour, avec l\'Elo compté jusqu\'à '+fmt(p.max)+'.'
-    :'Prix : '+fmt(p.price)+' FCFA. Le paiement mobile n\'est pas encore branché : le Pass s\'active pour l\'instant sur cet appareil, sans compte ni inscription.')
+    :'Prix : '+fmt(p.price)+' FCFA. Activation locale de démonstration (paiement non connecté). Stockfish passera au niveau '+({simple:10,max:15,plus:19}[p.id]||6)+' / 19.')
     +'</p><div class="btns"><button type="button" class="btn pri" data-a="setpass" data-p="'+p.id+'">'+(p.id==='free'?'Revenir au Gratuit':'Activer ce Pass')+'</button><button type="button" class="btn" data-a="close">Annuler</button></div>');
 }
 $('#s-pass').addEventListener('click',e=>{const b=e.target.closest('[data-pass]');if(b)askPass(b.dataset.pass);});
-$('#sm-r').addEventListener('input',simUpdate);
+$('#elo-target').addEventListener('input',()=>{
+  const v=Number($('#elo-target').value);
+  $('#elo-target-label').textContent=fmt(v)+' Elo';
+  $('#elo-engine-note').textContent=v<1320
+    ?'Sous 1 320 Elo, Stockfish utilise son Skill Level (approximation, pas une équivalence officielle).'
+    :'Stockfish 19 utilise sa limitation Elo native ; sa force est plafonnée à 3 190.';
+});
+$('#start-elo-test').addEventListener('click',()=>{
+  const target=Number($('#elo-target').value)||800;
+  manual=false;
+  for(const x of $('#modes').children)x.setAttribute('aria-pressed',String(x.dataset.m==='cpu'));
+  $('#lvl-panel').hidden=true;$('#oe-row').hidden=true;
+  startGame('w',target);
+});
 $('#t-pass').addEventListener('click',()=>show('pass'));
 $('#opp-elo').addEventListener('input',e=>{const v=parseInt(e.target.value,10);oppElo=v>=100&&v<=ELO_MAX?v:null;});
 renderQuota();
@@ -1830,7 +1845,7 @@ function rankOf(r){
    Le Pass plafonne les gains : on monte en jouant, jamais en achetant. */
 const expected=(r,ro)=>1/(1+Math.pow(10,(ro-r)/400));
 const kOf=(r,n)=>n<10?40:r<2000?24:16;
-const oppR=(r,man,lv,oe)=>man?(oe>0?oe:r):CPU_R[lv||0];
+const oppR=(r,man,lv,oe)=>oe>0?oe:(man?r:CPU_R[lv||0]);
 function eloDelta(r,ro,res,n){
   const sc=res==='win'?1:res==='draw'?0.5:0;
   return Math.round(kOf(r,n)*(sc-expected(r,ro)));
