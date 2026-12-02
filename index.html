@@ -1,6 +1,9 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>VICTOIRE & MAT</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
 <style>
 /* Mise en page : écrans empilés, plateau carré pleine largeur, navigation basse fixe.
@@ -284,6 +287,9 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
   .sq.lm .pc,.sq.ht::before{animation:none}.ebar i,.pbar i,summary::after{transition:none}
 }
 </style>
+</head>
+<body>
+
 
 <div class="app">
   <section id="s-logo" hidden>
@@ -1875,3 +1881,5 @@ function startFX(th){
 }
 $('#pv-seg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)previewResult(b.dataset.r);});
 </script>
+</body>
+</html>
