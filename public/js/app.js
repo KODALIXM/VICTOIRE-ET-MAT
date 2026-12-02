@@ -23,7 +23,7 @@ const ERR={non_connecte:'Session expirée : reconnecte-toi.',identifiants_invali
   trop_de_requetes:'Trop de requêtes. Patiente un instant.',pseudo_invalide:'Pseudo : 3 à 20 caractères (lettres, chiffres, _ . -).',mot_de_passe_invalide:'Mot de passe : 8 caractères minimum.',
   pseudo_pris:'Ce pseudo est déjà pris.',code_invalide:'Code invalide.',code_inconnu:'Code inconnu.',code_deja_utilise:'Ce code a déjà été utilisé.',pass_deja_actif:'Ce Pass est déjà actif sur ton compte.',
   trop_d_essais:'Trop d\'essais. Réessaie plus tard.',limite_quotidienne:'Limite de parties gratuites atteinte pour aujourd\'hui.',coup_illegal:'Coup refusé par le serveur.',
-  moteur_indisponible:'Le moteur adverse est indisponible. Réessaie.',reseau:'Connexion impossible. Vérifie ton réseau.',partie_terminee:'Cette partie est terminée.',occupe:'Une action est déjà en cours.'};
+  moteur_indisponible:'Le moteur adverse est indisponible. Réessaie.',reseau:'Connexion impossible. Vérifie ton réseau.',serveur_absent:'Serveur non connecté : comptes, Pass et parties classées indisponibles ici (l\'entraînement fonctionne).',partie_terminee:'Cette partie est terminée.',occupe:'Une action est déjà en cours.'};
 const errMsg=e=>ERR[e&&e.error]||'Erreur inattendue. Réessaie.';
 const Net={
   async req(method,url,body){
@@ -31,7 +31,7 @@ const Net={
     try{r=await fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});}
     catch(e){throw {error:'reseau'};}
     let j=null;try{j=await r.json();}catch(e){}
-    if(!r.ok)throw Object.assign({status:r.status},j||{error:'erreur_serveur'});
+    if(!r.ok)throw Object.assign({status:r.status},j||{error:r.status===404?'serveur_absent':'erreur_serveur'});
     return j;
   },
   get(u){return this.req('GET',u);},
