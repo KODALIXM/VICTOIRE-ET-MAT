@@ -342,9 +342,77 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
 .tariff-dots button.on{width:22px;background:var(--gold)}
 @media(prefers-reduced-motion:reduce){.tariff-card{transition:none}.tariff-carousel{scroll-behavior:auto}}
 
+
+/* ===== DARK LUXURY MONOCHROME · 60/30/10 ===== */
+:root{
+ --navy:#050505;--navy-2:#1A1A1A;--navy-3:rgba(242,237,230,.16);
+ --ivory:#F2EDE6;--ivory-dim:#A9A39B;--slate:#211E1A;--sq-l:#D8C7AE;
+ --gold:#C8B295;--gold-ink:#17130F;--good:#A8B6A0;--bad:#B98C83;
+ --f-display:'Manrope',system-ui,sans-serif;
+ --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+ color-scheme:dark;
+}
+html{background:#050505}
+body{
+ background:
+  radial-gradient(ellipse at 50% -15%,rgba(200,178,149,.12),transparent 48%),
+  radial-gradient(ellipse at 15% 35%,rgba(255,255,255,.025),transparent 45%),
+  repeating-linear-gradient(117deg,rgba(255,255,255,.008) 0 1px,transparent 1px 5px),
+  #050505;
+ color:#F2EDE6;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;background:radial-gradient(ellipse at 50% 0,rgba(200,178,149,.12),transparent 55%);filter:blur(20px)}
+h2{font-family:var(--f-body);font-size:clamp(25px,7vw,34px);font-weight:800;letter-spacing:-.055em}
+h4{color:var(--gold);letter-spacing:.16em}
+.panel,.prog,.press,.hcard,.box,.nav,.ph,.call,.fiche-list div,.kpis>div{
+ background:rgba(26,26,26,.78);backdrop-filter:blur(22px) saturate(115%);-webkit-backdrop-filter:blur(22px) saturate(115%);
+ border:1px solid rgba(242,237,230,.12);border-radius:22px;box-shadow:0 14px 38px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)
+}
+.panel{padding:18px}
+.btn{border-radius:999px;background:rgba(255,255,255,.035);border:1px solid rgba(242,237,230,.18);color:var(--ivory);padding:12px 18px}
+.btn.pri{background:#C8B295;color:#17130F;border-color:#C8B295;box-shadow:0 7px 24px rgba(200,178,149,.18)}
+.clan{border-radius:22px;border:1px solid rgba(242,237,230,.16);box-shadow:0 14px 36px rgba(0,0,0,.24)}
+.clan.w{background:linear-gradient(145deg,#E6D8C4,#C8B295);color:#17130F}
+.clan.k{background:linear-gradient(145deg,#24211D,#111);color:#F2EDE6}
+.clan b{font-family:var(--f-body);letter-spacing:.12em}
+.seg button{border-radius:999px;background:#171717;border:1px solid rgba(242,237,230,.13)}
+.seg button[aria-pressed="true"]{background:#C8B295;color:#17130F;border-color:#C8B295}
+.board{border:5px solid #1A1A1A;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.42),0 0 0 1px rgba(200,178,149,.24)}
+.sq.l{background:#D8C7AE}.sq.d{background:#211E1A}
+.pc.w{color:#F2EDE6;-webkit-text-stroke:.8px #38312A;text-shadow:0 2px 4px rgba(0,0,0,.65)}
+.pc.b{color:#100F0E;text-shadow:0 1px 1px rgba(242,237,230,.18)}
+.sq.mv::after{background:rgba(17,15,13,.42)}
+.sq.cap::after{border-color:rgba(17,15,13,.55)}
+.sq.sel{background-image:linear-gradient(rgba(200,178,149,.55),rgba(200,178,149,.55))}
+.sq.hf,.sq.ht{box-shadow:inset 0 0 0 4px #C8B295}
+.nav{background:rgba(17,17,17,.9);border-top:1px solid rgba(242,237,230,.12);border-radius:22px 22px 0 0}
+.nav button[aria-current="page"]{color:#C8B295;border-bottom-color:#C8B295}
+.chip{background:#292621;color:#E9E1D7}
+.chip.gold{background:#C8B295;color:#17130F}
+.call{border-color:rgba(200,178,149,.42)}
+.call b,.fiche-list b,.prow b{color:#C8B295}
+.line,.ph,.fiche-list div,.kpis>div{background:rgba(5,5,5,.55)}
+.box{border-color:rgba(200,178,149,.55)}
+.stage{background:radial-gradient(120% 90% at 50% 38%,#302920,#050505 72%)}
+.tariff-carousel .panel{background:rgba(26,26,26,.86)}
+.logo-wrap{position:relative}
+.wm{font-family:var(--f-body);font-weight:800;letter-spacing:.18em}
+.wm .amp{color:#C8B295}
+#music-toggle{
+ position:fixed;top:max(12px,env(safe-area-inset-top));right:14px;z-index:40;
+ min-height:42px;padding:9px 14px;border-radius:999px;
+ border:1px solid rgba(200,178,149,.42);background:rgba(20,20,20,.82);
+ color:#F2EDE6;font:700 11px var(--f-body);letter-spacing:.12em;
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ box-shadow:0 8px 24px rgba(0,0,0,.3)
+}
+#music-toggle[aria-pressed="true"]{color:#C8B295;border-color:#C8B295}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
+<button id="music-toggle" type="button" aria-pressed="false" aria-label="Activer la musique">♫ MUSIQUE · OFF</button>
 
 
 <div class="app">
@@ -1203,6 +1271,7 @@ const chip=(t,k)=>'<span class="chip'+(k?' gold':'')+'">'+t+'</span>';
 const tagHTML=tags=>tags.slice(0,4).map(t=>chip(t,KEYT.includes(t))).join('');
 
 function show(name){
+  setMusicMode(name==='game'?'suspense':'thinking');
   for(const id of SCREENS)$('#s-'+id).hidden=id!==name;
   $('#nav').hidden=name==='logo';
   $('#t-play').setAttribute('aria-current',(name==='clan'||name==='game')?'page':'false');
@@ -2120,6 +2189,52 @@ function startFX(th){
   FX={stop(){alive=false;cancelAnimationFrame(raf);ctx.clearRect(0,0,W,H);}};
 }
 $('#pv-seg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)previewResult(b.dataset.r);});
+
+/* ===== Ambiances musicales originales générées localement =====
+   Audio synthétique sans fichier externe ni morceau commercial. */
+const VMAudio={ctx:null,master:null,osc:[],lfo:null,enabled:false,mode:'thinking',started:false};
+function vmAudioInit(){
+ if(VMAudio.ctx)return true;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+ const c=new AC(),master=c.createGain();master.gain.value=0;
+ const filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=850;filter.Q.value=.7;
+ const trem=c.createGain();trem.gain.value=.65;
+ const notes=[55,82.41,110];
+ notes.forEach((hz,i)=>{
+  const o=c.createOscillator(),g=c.createGain();o.type=i===0?'triangle':'sine';o.frequency.value=hz;
+  g.gain.value=i===0?.17:.075;o.connect(g);g.connect(filter);o.start();VMAudio.osc.push({o,g});
+ });
+ filter.connect(trem);trem.connect(master);master.connect(c.destination);
+ const lfo=c.createOscillator(),lg=c.createGain();lfo.type='sine';lfo.frequency.value=.12;lg.gain.value=.22;lfo.connect(lg);lg.connect(trem.gain);lfo.start();
+ VMAudio.ctx=c;VMAudio.master=master;VMAudio.lfo=lfo;VMAudio.started=true;
+ vmAudioMode(VMAudio.mode);return true;
+}
+function vmAudioMode(mode){
+ VMAudio.mode=mode;
+ const c=VMAudio.ctx;if(!c)return;
+ const now=c.currentTime;
+ const suspense=mode==='suspense';
+ const freqs=suspense?[46.25,69.3,92.5]:[55,82.41,110];
+ VMAudio.osc.forEach((x,i)=>x.o.frequency.setTargetAtTime(freqs[i],now,1.1));
+ VMAudio.lfo.frequency.setTargetAtTime(suspense?.72:.12,now,1.2);
+ VMAudio.master.gain.setTargetAtTime(VMAudio.enabled?(suspense?.19:.12):0,now,.9);
+}
+function setMusicMode(mode){VMAudio.mode=mode;if(VMAudio.ctx)vmAudioMode(mode);}
+function vmMusicToggle(){
+ if(!vmAudioInit())return;
+ VMAudio.enabled=!VMAudio.enabled;
+ if(VMAudio.ctx.state==='suspended')VMAudio.ctx.resume();
+ vmAudioMode(VMAudio.mode);
+ const b=$('#music-toggle');b.setAttribute('aria-pressed',String(VMAudio.enabled));
+ b.textContent=VMAudio.enabled?'♫ MUSIQUE · ON':'♫ MUSIQUE · OFF';
+ b.setAttribute('aria-label',VMAudio.enabled?'Couper la musique':'Activer la musique');
+}
+$('#music-toggle').addEventListener('click',vmMusicToggle);
+document.addEventListener('pointerdown',()=>{
+ if(!VMAudio.started&&VMAudio.enabled)vmAudioInit();
+ if(VMAudio.ctx&&VMAudio.ctx.state==='suspended')VMAudio.ctx.resume();
+},{passive:true});
+
 </script>
 </body>
 </html>
