@@ -286,6 +286,36 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
   .wm span,.tag-line{animation:none;opacity:1;transform:none}
   .sq.lm .pc,.sq.ht::before{animation:none}.ebar i,.pbar i,summary::after{transition:none}
 }
+
+/* Tarifs et modèle Elo */
+.oe{display:grid;gap:6px;margin-top:10px;font-size:13px}
+.oe input,.sim input[type=range]{font:700 15px var(--f-body);width:100%}
+.oe input{min-height:44px;border-radius:10px;border:1px solid var(--navy-3);background:var(--navy);color:var(--ivory);padding:8px 12px}
+.oe input:focus-visible,.sim input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.scale{position:relative;height:30px;border-radius:9px;background:var(--navy);margin-top:22px}
+.band:first-child{border-radius:9px 0 0 9px}
+.band:last-of-type{border-radius:0 9px 9px 0}
+.band{position:absolute;top:0;bottom:0;display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;overflow:hidden;white-space:nowrap}
+.band.b0{background:var(--navy-3);color:var(--ivory)}
+.band.b1{background:var(--slate);color:var(--navy)}
+.band.b2{background:var(--gold);color:var(--gold-ink)}
+.mkr{position:absolute;top:-15px;width:0;height:0;margin-left:-7px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:11px solid var(--ivory);z-index:2}
+.sticks{position:relative;height:16px;margin-top:4px}
+.sticks span{position:absolute;top:0;font-size:11px;color:var(--ivory-dim);font-variant-numeric:tabular-nums}
+.pcard{background:var(--navy-2);border:1px solid var(--navy-3);border-radius:14px;padding:14px;display:grid;gap:10px;min-width:0}
+.pcard.on{border-color:var(--gold)}
+.ptop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.pn{font-family:var(--f-display);letter-spacing:.06em;font-size:18px}
+.price{font-weight:800;font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums}
+.pbadges{display:flex;gap:6px;flex-wrap:wrap}
+.pcard ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.pcard li::before{content:"\2713  ";color:var(--good);font-weight:800}
+.sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.sk>div{background:var(--navy);border-radius:10px;padding:8px 10px;display:grid;gap:2px;min-width:0}
+.sk span{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.sk b{font-size:18px;font-variant-numeric:tabular-nums}
+.sk .g{color:var(--good)}.sk .r{color:var(--bad)}
+.sim input[type=range]{accent-color:var(--gold);min-height:44px}
 </style>
 </head>
 <body>
@@ -310,6 +340,7 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
   <section id="s-clan" hidden>
     <div style="display:grid;gap:14px">
       <div><h2>Choisis ton clan</h2><p class="muted">Le coach joue à tes côtés pour gagner ou, au pire, faire nulle.</p></div>
+      <div class="chips" id="quota"></div>
       <div class="clans">
         <button class="clan w" id="pick-w" type="button"><span class="big" aria-hidden="true">&#9818;</span><b>BLANCS</b><small>Tu commences. Le coach te montre où jouer ton premier coup.</small></button>
         <button class="clan k" id="pick-b" type="button"><span class="big" aria-hidden="true">&#9818;</span><b>NOIRS</b><small>L'adversaire ouvre. Tu indiques son coup sur l'échiquier, le coach le fiche et te dit où riposter.</small></button>
@@ -317,6 +348,7 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
       <div class="panel"><h4 style="margin-top:0">Adversaire</h4>
         <div class="seg" id="modes"><button type="button" data-m="man" aria-pressed="true">Réel · je saisis ses coups</button><button type="button" data-m="cpu" aria-pressed="false">Ordinateur</button></div>
         <p class="muted" id="mode-help" style="margin-top:8px;font-size:13px">Tu joues une vraie partie. Tu saisis chaque coup de l'adversaire sur l'échiquier et le coach te répond.</p>
+        <label class="oe" id="oe-row" for="opp-elo"><span class="muted">Elo de l'adversaire (facultatif, sinon le même que toi)</span><input id="opp-elo" type="number" inputmode="numeric" min="100" max="3600" step="50" placeholder="ex. 1200"></label>
       </div>
       <div class="panel" id="lvl-panel" hidden><h4 style="margin-top:0">Niveau de l'ordinateur</h4>
         <div class="seg" id="levels"><button type="button" data-l="0" aria-pressed="false">Facile</button><button type="button" data-l="1" aria-pressed="true">Moyen</button><button type="button" data-l="2" aria-pressed="false">Fort</button></div>
@@ -349,7 +381,7 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
       <h2>Historique</h2>
       <section class="prog" id="prog" aria-label="Progression">
         <div class="prog-top">
-          <div><div class="plabel">SCORE DE PROGRESSION</div><div class="pscore"><span id="pr-score">1000</span><span class="pdelta flat" id="pr-delta" hidden></span></div></div>
+          <div><div class="plabel">SCORE DE PROGRESSION</div><div class="pscore"><span id="pr-score">800</span><span class="pdelta flat" id="pr-delta" hidden></span></div></div>
           <span class="chip gold" id="pr-rank">Apprenti</span>
         </div>
         <div><div class="rbar"><i id="pr-rbar"></i></div><div class="rnext muted" id="pr-next"></div></div>
@@ -364,11 +396,32 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
       <div id="h-list" class="hlist"></div>
     </div>
   </section>
+
+  <section id="s-pass" hidden>
+    <div style="display:grid;gap:14px">
+      <div><h2>Tarifs</h2><p class="muted">Ton Pass fixe la zone d'Elo où tes points comptent. Aucun compte à créer.</p></div>
+      <div class="panel" id="ps-me"></div>
+      <div id="ps-list" style="display:grid;gap:12px"></div>
+      <div class="panel sim">
+        <h4 style="margin-top:0">Teste le modèle Elo</h4>
+        <label for="sm-r" class="muted" style="font-size:13px">Elo de l'adversaire : <b id="sm-o" style="color:var(--ivory)"></b></label>
+        <input id="sm-r" type="range" min="400" max="3600" step="50" value="800">
+        <div class="sk">
+          <div><span class="muted">Chance de gagner</span><b id="sm-p">–</b></div>
+          <div><span class="muted">Si tu gagnes</span><b class="g" id="sm-w">–</b></div>
+          <div><span class="muted">Si nulle</span><b id="sm-d">–</b></div>
+          <div><span class="muted">Si tu perds</span><b class="r" id="sm-l">–</b></div>
+        </div>
+        <p class="muted" id="sm-n" style="font-size:12px;margin-top:10px"></p>
+      </div>
+    </div>
+  </section>
 </div>
 
 <nav class="nav" id="nav" hidden aria-label="Navigation">
   <button type="button" id="t-play">Jouer</button>
   <button type="button" id="t-hist">Historique</button>
+  <button type="button" id="t-pass">Tarifs</button>
 </nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="kingp" d="M46 4H54V12H62V20H54V28H46V20H38V12H46Z M50 30C34 30 26 42 30 54C32 60 38 64 42 66L38 100H62L58 66C62 64 68 60 70 54C74 42 66 30 50 30Z M32 100H68L72 108H28Z M24 108H76L80 122H20Z"/><clipPath id="kclip"><use href="#kingp"/></clipPath></defs></svg>
 <div class="ov" id="ov" hidden><canvas class="fxc" id="fx" aria-hidden="true"></canvas><div class="box" id="ov-box"></div></div>
@@ -1109,7 +1162,7 @@ function e2think(s,ms,maxD,hist){
 /* ===== Interface ===== */
 const $=s=>document.querySelector(s);
 const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const SCREENS=['logo','clan','game','hist'];
+const SCREENS=['logo','clan','game','hist','pass'];
 const LEVELS=['Facile','Moyen','Fort'];
 const KEY='vem_hist_v1';
 const OPEN={plan:true,tact:true,thr:true,strat:true};
@@ -1125,7 +1178,9 @@ function show(name){
   $('#nav').hidden=name==='logo';
   $('#t-play').setAttribute('aria-current',(name==='clan'||name==='game')?'page':'false');
   $('#t-hist').setAttribute('aria-current',name==='hist'?'page':'false');
+  $('#t-pass').setAttribute('aria-current',name==='pass'?'page':'false');
   if(name==='hist')renderHist();else stopHist();
+  if(name==='pass')renderPass();
   if(name==='game')render();
   window.scrollTo(0,0);
 }
@@ -1138,7 +1193,10 @@ function mkGame(user,lv,man){
     lastOpp:null,lastMv:null,oppInfo:null,busy:false,weak:null,showHint:true,saved:false,eval:0,thr:[],pending:null};
 }
 function startGame(user){
+  if(!useGame()){limitBox();return;}
   G=mkGame(user,level,manual);
+  G.oe=manual?oppElo:null;
+  renderQuota();
   G.thr=computeThr();
   show('game');
   if(G.s.turn===G.user)coachThink();
@@ -1485,7 +1543,7 @@ function closeBox(){stopFX();$('#ov').classList.remove('fx');$('#ov').hidden=tru
 function showOver(){
   const g=G,o=g.over,loss=o.res==='loss',last=g.snaps[g.snaps.length-1];
   const pj=projDelta(g);
-  const chips='<div class="chips">'+chip('Partie en '+Math.ceil(g.moves.length/2)+' coups')+chip('Score estimé '+(pj.r+pj.d)+' ('+sgn(pj.d)+')',true)+'</div>';
+  const chips='<div class="chips">'+chip('Partie en '+Math.ceil(g.moves.length/2)+' coups')+chip('Score estimé '+(pj.r+pj.d)+' ('+sgn(pj.d)+')',true)+(pj.d0>pj.d?chip('Plafond du '+curPass().name+' : '+curPass().max):'')+'</div>';
   const btns=(g.snaps.some(x=>x.turn===g.user)?'<button type="button" class="btn'+(loss?' pri':'')+'" data-a="redo">&#8634; Rejouer mon dernier coup</button>':'')
     +(g.manual&&last&&last.turn!==g.user?'<button type="button" class="btn" data-a="fixopp">Corriger le coup de l\'adversaire</button>':'')
     +'<button type="button" class="btn'+(loss?'':' pri')+'" data-a="save">Enregistrer dans l\'historique</button>'
@@ -1505,7 +1563,7 @@ function saveGame(){
   const g=G;if(!g||!g.over)return;
   if(!g.saved){
     const rec={id:Date.now(),ts:Date.now(),side:g.user,level:g.level,man:g.manual,res:g.over.res,kind:g.over.kind,
-      mv:g.st.mv,wk:g.st.wk,
+      mv:g.st.mv,wk:g.st.wk,oe:g.oe||null,cap:curPass().max,
       moves:g.moves.map(m=>({f:m.f,t:m.t,pc:m.pc,ep:m.ep,cs:m.cs,dbl:m.dbl})),txt:g.moves.map(m=>m.txt)};
     const a=loadH();a.unshift(rec);saveH(a.slice(0,100));
   }
@@ -1574,6 +1632,8 @@ $('#ov-box').addEventListener('click',e=>{
   else if(a==='agree'){G.over={kind:'agree',res:'draw'};saveGame();}
   else if(a==='resign'){G.over={kind:'resign',res:'win'};saveGame();}
   else if(a==='quit'){G=null;closeBox();show('clan');}
+  else if(a==='setpass'){setPass(b.dataset.p);closeBox();}
+  else if(a==='topass'){closeBox();show('pass');}
 });
 $('#pick-w').addEventListener('click',()=>startGame('w'));
 $('#pick-b').addEventListener('click',()=>startGame('b'));
@@ -1581,6 +1641,7 @@ $('#modes').addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;manual=b.dataset.m==='man';
   for(const x of $('#modes').children)x.setAttribute('aria-pressed',String(x===b));
   $('#lvl-panel').hidden=manual;
+  $('#oe-row').hidden=!manual;
   $('#mode-help').textContent=manual
     ?'Tu joues une vraie partie. Tu saisis chaque coup de l\'adversaire sur l\'échiquier et le coach te répond.'
     :'L\'ordinateur joue les coups de l\'adversaire à ta place.';
@@ -1600,11 +1661,111 @@ $('#h-list').addEventListener('click',e=>{
 show('logo');
 logoTimer=setTimeout(endLogo,4300);
 
+/* ===== Tarifs, Pass et quota ===== */
+const START_ELO=800,ELO_MIN=400,ELO_MAX=3600,FREE_DAILY=5;
+const PASSES=[
+  {id:'free',name:'Gratuit',price:0,min:400,max:1000,daily:FREE_DAILY,feats:[FREE_DAILY+' parties par jour','Elo compté jusqu\'à 1 000','Coach et historique inclus']},
+  {id:'simple',name:'Pass Simple',price:2000,min:400,max:1000,daily:0,feats:['Parties illimitées','Zone Elo 400 – 1 000','Coach et historique inclus']},
+  {id:'max',name:'Pass Max',price:4000,min:1000,max:2000,daily:0,feats:['Parties illimitées','Zone Elo 1 000 – 2 000','Zone du Pass Simple incluse']},
+  {id:'plus',name:'Pass Premium Plus',price:10000,min:2000,max:3600,daily:0,feats:['Parties illimitées','Zone Elo 2 000 – 3 600','Zones Simple et Max incluses']}
+];
+const PKEY='vem_pass_v1',QKEY='vem_quota_v1';
+let pmem=null,qmem=null,oppElo=null;
+const PS={elo:START_ELO,n:0};
+const fmt=n=>n.toLocaleString('fr-FR');
+const zone=p=>fmt(p.min)+' – '+fmt(p.max);
+const passById=id=>PASSES.find(p=>p.id===id)||PASSES[0];
+function curPass(){let id=pmem;try{id=localStorage.getItem(PKEY)||id;}catch(e){}return passById(id);}
+function setPass(id){
+  pmem=id;try{localStorage.setItem(PKEY,id);}catch(e){}
+  renderQuota();renderPass();
+}
+const recPass=elo=>PASSES.find(p=>p.id!=='free'&&p.max>elo)||PASSES[3];
+
+/* Quota : 5 parties gratuites par jour. Le compteur porte une somme de contrôle
+   pour décourager une modification à la main ; une vraie protection demande un serveur. */
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function qSum(d,n){let h=5381;const s='vem|'+d+'|'+n;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);}
+function qLoad(){
+  const d=dayKey();let q=null;
+  try{q=JSON.parse(localStorage.getItem(QKEY)||'null');}catch(e){}
+  if(!q||typeof q!=='object')q=qmem;
+  if(!q||q.d!==d)return {d,n:0};
+  if(q.k!==qSum(q.d,q.n))return {d,n:FREE_DAILY};
+  return q;
+}
+function qSave(d,n){const q={d,n,k:qSum(d,n)};qmem=q;try{localStorage.setItem(QKEY,JSON.stringify(q));}catch(e){}}
+function quotaLeft(){const p=curPass();return p.daily?Math.max(0,p.daily-qLoad().n):Infinity;}
+function useGame(){
+  const p=curPass();if(!p.daily)return true;
+  const q=qLoad();if(q.n>=p.daily)return false;
+  qSave(q.d,q.n+1);return true;
+}
+function renderQuota(){
+  const p=curPass();
+  $('#quota').innerHTML=p.daily?chip('Parties gratuites aujourd\'hui : '+quotaLeft()+' / '+p.daily,true):chip(p.name+' · parties illimitées',true);
+}
+function limitBox(){
+  box('<h3>Limite du jour atteinte</h3><p class="muted">Tu as joué tes '+FREE_DAILY+' parties gratuites. Elles reviennent demain, ou choisis un Pass pour jouer sans limite.</p><div class="btns"><button type="button" class="btn pri" data-a="topass">Voir les tarifs</button><button type="button" class="btn" data-a="close">Fermer</button></div>');
+}
+
+/* ----- Écran Tarifs ----- */
+function scaleHTML(elo){
+  const pct=v=>(Math.min(ELO_MAX,Math.max(ELO_MIN,v))-ELO_MIN)/(ELO_MAX-ELO_MIN)*100;
+  const bands=PASSES.slice(1).map((p,i)=>'<div class="band b'+i+'" style="left:'+pct(p.min).toFixed(2)+'%;width:'+(pct(p.max)-pct(p.min)).toFixed(2)+'%">'+p.name.replace('Pass ','')+'</div>').join('');
+  const ticks=[400,1000,2000,3600].map((v,i)=>'<span style="left:'+pct(v).toFixed(2)+'%;transform:translateX('+(i===0?0:i===3?-100:-50)+'%)">'+fmt(v)+'</span>').join('');
+  return '<div class="scale" role="img" aria-label="Ton Elo '+elo+' sur l\'échelle des Pass">'+bands+'<i class="mkr" style="left:'+pct(elo).toFixed(2)+'%"></i></div><div class="sticks">'+ticks+'</div>';
+}
+function passCard(p,cur,rec){
+  const on=p.id===cur.id;
+  const btn=on?'<button type="button" class="btn" disabled>Pass actif</button>'
+    :'<button type="button" class="btn'+(p.id===rec.id?' pri':'')+'" data-pass="'+p.id+'">'+(p.id==='free'?'Revenir au Gratuit':'Choisir ce Pass')+'</button>';
+  return '<article class="pcard'+(on?' on':'')+'"><div class="ptop"><div><b class="pn">'+p.name+'</b><div class="price">'+fmt(p.price)+' FCFA</div></div>'
+    +'<div class="pbadges">'+(on?chip('Actif',true):'')+(p.id===rec.id?chip('Conseillé pour toi'):'')+'</div></div>'
+    +'<ul>'+p.feats.map(f=>'<li>'+f+'</li>').join('')+'</ul>'+btn+'</article>';
+}
+function renderPass(){
+  const a=loadH(),ser=ratingSeries(a);
+  PS.n=a.length;PS.elo=ser[ser.length-1].r;
+  const cur=curPass(),rec=recPass(PS.elo),rk=rankOf(PS.elo);
+  const full=PS.elo>=cur.max&&cur.max<ELO_MAX;
+  $('#ps-me').innerHTML='<div class="prog-top"><div><div class="plabel">TON ELO</div><div class="pscore"><span style="font-family:var(--f-display);font-weight:800;font-size:40px;line-height:1.05">'+PS.elo+'</span></div></div><div class="pbadges">'+chip(rk.name,true)+chip(cur.name)+'</div></div>'
+    +scaleHTML(PS.elo)
+    +'<p class="muted" style="font-size:13px;margin-top:10px">'+(full
+      ?'Plafond du '+cur.name+' atteint : tes gains sont bloqués à '+fmt(cur.max)+'. Le '+rec.name+' ouvre la zone '+zone(rec)+'.'
+      :'Pass conseillé pour ton Elo : '+rec.name+' (zone '+zone(rec)+').')+'</p>';
+  $('#ps-list').innerHTML=PASSES.map(p=>passCard(p,cur,rec)).join('');
+  $('#sm-r').value=Math.min(ELO_MAX,Math.max(ELO_MIN,Math.round(PS.elo/50)*50));
+  simUpdate();
+}
+function simUpdate(){
+  const elo=PS.elo,ro=+$('#sm-r').value,p=curPass(),k=kOf(elo,PS.n);
+  const f=res=>{const d0=eloDelta(elo,ro,res,PS.n);return {d:capped(elo,d0,p.max)-elo,d0};};
+  const w=f('win'),dr=f('draw'),l=f('loss');
+  $('#sm-o').textContent=ro;
+  $('#sm-p').textContent=Math.round(expected(elo,ro)*100)+' %';
+  $('#sm-w').textContent=sgn(w.d);$('#sm-d').textContent=sgn(dr.d);$('#sm-l').textContent=sgn(l.d);
+  $('#sm-n').textContent='Chance de gagner = 1 / (1 + 10^((Elo adversaire − ton Elo) / 400)). Gain = K × (résultat − chance), ici K = '+k+(PS.n<10?' (parties de lancement)':'')+'.'
+    +(w.d0>w.d?' Ton '+p.name+' plafonne le gain à '+fmt(p.max)+'.':'');
+}
+function askPass(id){
+  const p=passById(id);
+  box('<h3>'+p.name+'</h3><p class="muted">'+(p.id==='free'
+    ?'Tu repasses à '+FREE_DAILY+' parties par jour, avec l\'Elo compté jusqu\'à '+fmt(p.max)+'.'
+    :'Prix : '+fmt(p.price)+' FCFA. Le paiement mobile n\'est pas encore branché : le Pass s\'active pour l\'instant sur cet appareil, sans compte ni inscription.')
+    +'</p><div class="btns"><button type="button" class="btn pri" data-a="setpass" data-p="'+p.id+'">'+(p.id==='free'?'Revenir au Gratuit':'Activer ce Pass')+'</button><button type="button" class="btn" data-a="close">Annuler</button></div>');
+}
+$('#s-pass').addEventListener('click',e=>{const b=e.target.closest('[data-pass]');if(b)askPass(b.dataset.pass);});
+$('#sm-r').addEventListener('input',simUpdate);
+$('#t-pass').addEventListener('click',()=>show('pass'));
+$('#opp-elo').addEventListener('input',e=>{const v=parseInt(e.target.value,10);oppElo=v>=100&&v<=ELO_MAX?v:null;});
+renderQuota();
+
 /* ===== Rang et progression ===== */
 const RANKS=[[0,'Novice'],[900,'Apprenti'],[1100,'Tacticien'],[1300,'Stratège'],[1500,'Expert'],[1700,'Maître']];
 const CPU_R=[900,1300,1700];
 const RES_FR={win:'Victoire',draw:'Nulle',loss:'Défaite',start:'Départ'};
-let PR={mode:'score',last:1000,ser:[],geo:null,cur:null};
+let PR={mode:'score',last:START_ELO,ser:[],geo:null,cur:null};
 let DM={};
 
 function rankOf(r){
@@ -1612,18 +1773,28 @@ function rankOf(r){
   const lo=RANKS[k][0],hi=RANKS[k+1]?RANKS[k+1][0]:null;
   return {name:RANKS[k][1],lo,hi,next:hi===null?null:RANKS[k+1][1],pct:hi===null?100:Math.max(4,Math.round((r-lo)/(hi-lo)*100))};
 }
-function eloDelta(r,man,lv,res){
-  const ro=man?r:CPU_R[lv||0];
-  const e=1/(1+Math.pow(10,(ro-r)/400));
+/* Modèle Elo : espérance = 1/(1+10^((adv−moi)/400)), gain = K × (résultat − espérance).
+   K dynamique : 40 pour les 10 premières parties, puis 24 sous 2000, 16 au-delà.
+   Adversaire réel : Elo saisi, sinon le même que toi. Ordinateur : 900 / 1300 / 1700.
+   Le Pass plafonne les gains : on monte en jouant, jamais en achetant. */
+const expected=(r,ro)=>1/(1+Math.pow(10,(ro-r)/400));
+const kOf=(r,n)=>n<10?40:r<2000?24:16;
+const oppR=(r,man,lv,oe)=>man?(oe>0?oe:r):CPU_R[lv||0];
+function eloDelta(r,ro,res,n){
   const sc=res==='win'?1:res==='draw'?0.5:0;
-  return Math.round(32*(sc-e));
+  return Math.round(kOf(r,n)*(sc-expected(r,ro)));
+}
+function capped(r,d,cap){
+  let nr=r+d;if(d>0)nr=Math.min(nr,Math.max(r,cap));
+  return Math.max(100,nr);
 }
 function ratingSeries(a){
-  let r=1000;const out=[{r:1000,d:0,res:'start',id:null}];
+  let r=START_ELO,n=0;const out=[{r,d:0,res:'start',id:null}];
   for(const g of a.slice().reverse()){
-    const d=eloDelta(r,g.man,g.level,g.res);
-    r=Math.max(100,r+d);
-    out.push({r,d,res:g.res,id:g.id});
+    const d0=eloDelta(r,oppR(r,g.man,g.level,g.oe),g.res,n);
+    const nr=capped(r,d0,g.cap||ELO_MAX);
+    out.push({r:nr,d:nr-r,d0,res:g.res,id:g.id});
+    r=nr;n++;
   }
   return out;
 }
@@ -1634,8 +1805,9 @@ function dchip(r){
   return '<span class="chip '+(d>0?'good':d<0?'bad':'')+'">'+sgn(d)+' pts</span>';
 }
 function projDelta(g){
-  const ser=ratingSeries(loadH()),r=ser[ser.length-1].r;
-  return {r,d:eloDelta(r,g.manual,g.level,g.over.res)};
+  const a=loadH(),ser=ratingSeries(a),r=ser[ser.length-1].r;
+  const d0=eloDelta(r,oppR(r,g.manual,g.level,g.oe),g.over.res,a.length);
+  return {r,d:capped(r,d0,curPass().max)-r,d0};
 }
 function countUp(el,to){
   const from=PR.last,dur=reduce?0:800;PR.last=to;
@@ -1724,8 +1896,8 @@ function drawChart(a){
     }
     opt={clamp:[0,100],first:'1er match',lastLabel:'match '+pts.length,aria:'Courbe de précision'};
   }else{
-    pts=PR.ser.map((p,i)=>({v:p.r,res:p.res,cap:i===0?'Départ · 1000 pts':'Match '+i+' · '+RES_FR[p.res]+' · '+p.r+' pts ('+sgn(p.d)+')'}));
-    opt={base:1000,aria:'Courbe du score de progression'};
+    pts=PR.ser.map((p,i)=>({v:p.r,res:p.res,cap:i===0?'Départ · '+START_ELO+' pts':'Match '+i+' · '+RES_FR[p.res]+' · '+p.r+' pts ('+sgn(p.d)+')'}));
+    opt={base:START_ELO,aria:'Courbe du score de progression'};
   }
   const c=chartSVG(pts,opt);
   PR.geo={pts,xs:c.xs,ys:c.ys};
@@ -1745,7 +1917,9 @@ function renderProg(a){
   $('#pr-rank').textContent=rk.name;
   const rb=$('#pr-rbar');rb.style.width='0%';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{rb.style.width=rk.pct+'%';}));
-  $('#pr-next').textContent=rk.next?(rk.hi-cur)+' points pour devenir '+rk.next:'Rang maximum atteint';
+  const ps=curPass();
+  $('#pr-next').textContent=cur>=ps.max&&ps.max<ELO_MAX?'Plafond du '+ps.name+' atteint ('+ps.max+') : passe au Pass supérieur pour continuer à monter.'
+    :rk.next?(rk.hi-cur)+' points pour devenir '+rk.next:'Rang maximum atteint';
   const w=a.filter(r=>r.res==='win').length;
   let streak=0;for(const g of a){if(g.res==='win')streak++;else break;}
   const accs=a.filter(g=>g.mv>0).map(accOf);
