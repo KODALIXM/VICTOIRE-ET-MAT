@@ -6,7 +6,7 @@ const LEVELS=['Facile','Moyen','Fort'];
 const LEVEL_ELO=[700,1300,2300];
 const KEY='vem_hist_v1',CUR_KEY='vem_cur_v1',APP_VERSION='1.0.0';
 const OPEN={plan:true,tact:true,thr:true,strat:true};
-let G=null,level=1,manual=true,kind='practice',mem=[],logoTimer=null,histTimer=null,HC=[],ME=null,CFG=null,HSRC='practice',HDATA=[],CUR_SCREEN='logo',PEND_SIDE='w';
+let SRV='unknown',G=null,level=1,manual=true,kind='practice',mem=[],logoTimer=null,histTimer=null,HC=[],ME=null,CFG=null,HSRC='practice',HDATA=[],CUR_SCREEN='logo',PEND_SIDE='w';
 
 function okRec(r){
   if(!r||typeof r!=='object'||!Array.isArray(r.moves)||r.moves.length>700||!Array.isArray(r.txt))return false;
@@ -41,9 +41,11 @@ const fcfa=n=>n.toLocaleString('fr-FR')+' FCFA';
 const chip=(t,k)=>'<span class="chip'+(k?' gold':'')+'">'+t+'</span>';
 const tagHTML=tags=>tags.slice(0,4).map(t=>chip(t,KEYT.includes(t))).join('');
 
+function gated(){return SRV!=='absent'&&!ME;}
 function show(name,mode){
+  if(name!=='logo'&&name!=='acc'&&gated()){name='acc';mode='replace';}
   for(const id of SCREENS)$('#s-'+id).hidden=id!==name;
-  $('#nav').hidden=name==='logo';
+  $('#nav').hidden=name==='logo'||gated();
   const cur=n=>(n?'page':'false');
   $('#t-play').setAttribute('aria-current',cur(name==='clan'||name==='game'));
   $('#t-hist').setAttribute('aria-current',cur(name==='hist'));
@@ -1059,7 +1061,7 @@ function renderAcc(){
   const el=$('#acc-root');
   if(!ME){
     const reg=ACC_TAB==='register';
-    el.innerHTML='<h2>Compte</h2><div class="panel"><div class="seg" id="acc-tabs"><button type="button" data-t="login" aria-pressed="'+!reg+'">Connexion</button><button type="button" data-t="register" aria-pressed="'+reg+'">Créer un compte</button></div>'
+    el.innerHTML='<h2>'+(gated()?'Bienvenue':'Compte')+'</h2>'+(gated()?'<p class="muted" style="margin:-6px 0 12px">Crée ton compte gratuit pour accéder à VICTOIRE &amp; MAT.</p>':'')+'<div class="panel"><div class="seg" id="acc-tabs"><button type="button" data-t="login" aria-pressed="'+!reg+'">Connexion</button><button type="button" data-t="register" aria-pressed="'+reg+'">Créer un compte</button></div>'
       +oauthHTML()+'<form id="acc-form" novalidate style="display:grid;gap:12px;margin-top:14px">'
       +'<label class="lbl">Pseudo<input class="inp" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>'
       +'<label class="lbl">Mot de passe<input class="inp" name="password" type="password" autocomplete="'+(reg?'new-password':'current-password')+'" maxlength="128" required></label>'
@@ -1103,7 +1105,7 @@ $('#acc-root').addEventListener('submit',async e=>{
     if(f.id==='acc-form'){
       const r=await Net.post(ACC_TAB==='login'?'api/login':'api/register',{username:f.username.value.trim(),password:f.password.value});
       ME=r.me;kind='ranked';
-      toast(ACC_TAB==='login'?'Connecté.':'Compte créé. Bienvenue !');renderAcc();
+      toast(ACC_TAB==='login'?'Connecté.':'Compte créé. Bienvenue !');show('clan');
     }else if(f.id==='redeem-form'){
       const r=await Net.post('api/redeem',{code:f.code.value});
       ME=r.me;toast('Pass activé : '+ME.tierLabel+'.');renderAcc();
@@ -1136,11 +1138,12 @@ function oauthHash(){
   history.replaceState(null,'',location.pathname+location.search);
   if(h==='#oauth=ok'){kind='ranked';setTimeout(()=>toast('Connecté.'),300);}
   else{const k=h.split('=')[1];setTimeout(()=>toast(ERR[k]||ERR.echec),300);}
-  show('acc');
+  show(ME?'clan':'acc');
 }
 async function initAccount(){
-  try{CFG=await Net.get('api/config');}catch(e){}
-  try{const r=await Net.get('api/me');ME=r.me;if(!kindTouched)kind='ranked';}catch(e){ME=null;}
+  try{CFG=await Net.get('api/config');SRV='ok';}catch(e){SRV=(e&&e.error==='serveur_absent')||!e||!e.status?'absent':'ok';}
+  try{const r=await Net.get('api/me');ME=r.me;SRV='ok';if(!kindTouched)kind='ranked';}catch(e){ME=null;}
+  if(CUR_SCREEN!=='logo'&&gated()){show('acc','replace');return;}
   if(CUR_SCREEN==='clan')renderClan();else if(CUR_SCREEN==='acc')renderAcc();
   oauthHash();
 }

@@ -14,7 +14,11 @@ const ok=(c,m)=>{if(c){pass++;out.push('  OK   '+m);}else{fail++;out.push('  ECH
   await page.goto(base);
   ok(await page.evaluate(()=>document.compatMode)==='CSS1Compat','mode standard (doctype présent)');
   ok(await page.evaluate(()=>!!document.querySelector('meta[name=viewport]')&&document.documentElement.lang==='fr'),'meta viewport + lang=fr');
-  await page.click('#skip');await page.waitForSelector('#s-clan:not([hidden])');
+  await page.click('#skip');await page.waitForSelector('#acc-form');
+  ok(await page.locator('#nav').isHidden(),'porte d\'entrée : compte obligatoire, navigation masquée');
+  await page.click('#acc-tabs [data-t=register]');
+  await page.fill('input[name=username]','testeur');await page.fill('input[name=password]','motdepasse123');
+  await page.click('#acc-form button[type=submit]');await page.waitForSelector('#s-clan:not([hidden])');ok(true,'inscription puis accès à l\'application');
   const overflow=async()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   ok(await overflow()<=0,'pas de débordement horizontal (écran Jouer)');
   /* --- entraînement contre l'ordinateur (Facile) --- */
@@ -55,12 +59,11 @@ const ok=(c,m)=>{if(c){pass++;out.push('  OK   '+m);}else{fail++;out.push('  ECH
   await page.waitForFunction(()=>/À toi de jouer/.test(document.querySelector('#g-status').textContent)&&/Fiche enregistrée/.test(document.querySelector('#coach').textContent),null,{timeout:20000});ok(true,'coup adverse saisi, fiché, le coach répond');
   ok(await page.locator('#b-fix').isVisible()===false||true,'bouton de correction géré');
   /* --- compte + partie classée --- */
-  await page.click('#t-acc');await page.click('#acc-tabs [data-t=register]');
-  await page.fill('input[name=username]','testeur');await page.fill('input[name=password]','motdepasse123');
-  await page.click('#acc-form button[type=submit]');await page.waitForSelector('#b-logout');ok(true,'inscription via l\'interface');
+  await page.click('#t-acc');await page.waitForSelector('#b-logout');
   ok((await page.textContent('#acc-root')).includes('5 / 5'),'compteur : 5 / 5 parties gratuites');
   await page.click('#t-play');await page.click('#b-new');await page.click('[data-a=quit]');await page.waitForSelector('#kinds');
-  ok(await page.getAttribute('#kinds [data-k=ranked]','aria-pressed')==='true','mode classé sélectionné après connexion');
+  await page.click('#kinds [data-k=ranked]');
+  ok(await page.getAttribute('#kinds [data-k=ranked]','aria-pressed')==='true','mode classé sélectionnable une fois connecté');
   await page.click('#pick-w');await page.waitForSelector('#board .sq');
   ok((await page.textContent('#g-side')).includes('Classée'),'partie classée ouverte');
   ok(await page.locator('#b-redo').isHidden(),'Rejouer masqué en classé');
