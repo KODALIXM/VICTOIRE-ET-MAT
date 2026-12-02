@@ -342,9 +342,117 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
 .tariff-dots button.on{width:22px;background:var(--gold)}
 @media(prefers-reduced-motion:reduce){.tariff-card{transition:none}.tariff-carousel{scroll-behavior:auto}}
 
+
+/* ===== Direction artistique DARK LUXURY ===== */
+:root{
+  --navy:#050505;--navy-2:rgba(26,26,26,.78);--navy-3:rgba(242,237,230,.14);
+  --ivory:#F2EDE6;--ivory-dim:#B9ADA0;--slate:#211E1A;--sq-l:#D8C7AE;
+  --gold:#C8B295;--gold-ink:#17130F;--good:#9BAF91;--bad:#B97868;
+  --f-display:'Cinzel',Georgia,'Times New Roman',serif;
+}
+html{background:#050505}
+body{background:
+ radial-gradient(ellipse at 78% 9%,rgba(151,103,64,.15),transparent 36%),
+ radial-gradient(ellipse at 12% 58%,rgba(200,178,149,.07),transparent 40%),
+ #050505;color:#F2EDE6;min-height:100svh;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;
+ background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E")}
+.app{max-width:560px;gap:18px;padding-top:8px}
+h2{font-size:clamp(27px,7vw,38px);letter-spacing:.015em;line-height:1.12}
+h4{color:var(--gold);letter-spacing:.16em}
+.panel,.prog,.press,.hcard,.box,.pcard,.tariff-card-in{
+ background:linear-gradient(145deg,rgba(36,34,31,.88),rgba(17,17,17,.82))!important;
+ border:1px solid rgba(242,237,230,.12)!important;border-radius:28px!important;
+ box-shadow:0 18px 55px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.035);
+ backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.btn,.seg button,.clan,.tariff-card .tariff-action{border-radius:999px;transition:transform .2s,border-color .2s,background .2s}
+.btn{background:rgba(242,237,230,.07);border:1px solid rgba(242,237,230,.16);color:var(--ivory);padding:12px 18px}
+.btn.pri,.tariff-card .tariff-action{background:var(--gold);border-color:var(--gold);color:#17130f}
+.seg button{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);padding:11px 9px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#17130f;border-color:var(--gold)}
+.clans{gap:14px}
+.clan{background:rgba(30,29,27,.78)!important;border:1px solid rgba(200,178,149,.23);color:var(--ivory)!important;border-radius:26px;padding:22px 12px;backdrop-filter:blur(18px)}
+.clan .big{color:var(--gold)!important;text-shadow:0 8px 30px rgba(200,178,149,.2)!important}
+.clan b{font-size:16px;letter-spacing:.13em}
+.logo-wrap{min-height:78svh;position:relative}
+.logo-svg{filter:drop-shadow(0 12px 32px rgba(200,178,149,.2))}
+.wm{font-size:clamp(27px,8vw,42px);letter-spacing:.1em}
+.tag-line{letter-spacing:.24em;font-size:11px}
+.board{border:5px solid #211E1A;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(200,178,149,.2)}
+.sq.l{background:#D8C7AE}.sq.d{background:#211E1A}
+.sq.l .coord{color:#65594b}.sq.d .coord{color:#D8C7AE}
+.pc.w{color:#F2EDE6;-webkit-text-stroke:1px #211E1A;text-shadow:0 2px 4px rgba(0,0,0,.45)}
+.pc.b{color:#211E1A;text-shadow:0 1px 1px rgba(242,237,230,.28)}
+.sq.mv:after{background:rgba(33,30,26,.42)}.sq.cap:after{border-color:rgba(33,30,26,.58)}
+.chip{background:rgba(200,178,149,.14);color:var(--ivory);border:1px solid rgba(200,178,149,.12)}
+.chip.gold{background:var(--gold);color:#17130f}
+.ebar,.pbar,.rbar{background:rgba(242,237,230,.12)}
+.ebar i,.pbar i,.rbar i{background:var(--gold)}
+.call{background:rgba(200,178,149,.08);border:1px solid rgba(200,178,149,.4);border-radius:18px}
+.call b,.fiche-list b,.prow b,.ph.on{color:var(--gold)}
+.fiche-list div,.kpis>div,.ph,ul.opp li{background:rgba(0,0,0,.28);border-radius:16px}
+.nav{left:50%;right:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,430px);
+ background:rgba(18,18,18,.86);border:1px solid rgba(242,237,230,.14);border-radius:999px;
+ padding:7px 10px;gap:5px;box-shadow:0 18px 55px rgba(0,0,0,.58);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.nav button{border:0;border-radius:999px;min-height:46px;color:#B9ADA0}
+.nav button[aria-current=page]{background:rgba(200,178,149,.17);color:var(--gold);border:1px solid rgba(200,178,149,.22)}
+.tariff-carousel{perspective:1100px;padding-top:22px}
+.tariff-card{background:linear-gradient(150deg,rgba(242,237,230,.28),rgba(200,178,149,.04) 55%,rgba(242,237,230,.14));border-radius:28px}
+.tariff-card-in,.tariff-card.max .tariff-card-in,.tariff-card.plus .tariff-card-in{
+ background:linear-gradient(155deg,rgba(43,40,36,.97),rgba(17,17,17,.98))!important;
+ border:1px solid rgba(200,178,149,.16);border-radius:27px}
+.tariff-card h3,.tariff-card .tariff-price b{color:var(--ivory)}
+.tariff-card .tariff-elo{background:rgba(200,178,149,.13);color:var(--gold)}
+.tariff-card.max,.tariff-card.plus{background:linear-gradient(150deg,#e0cdb2,#8c765c 70%,#211e1a)}
+.tariff-dots button{background:rgba(242,237,230,.2)}
+.tariff-dots button.on{background:var(--gold)}
+.stage{background:radial-gradient(120% 90% at 50% 38%,#3a3026,#050505 72%)}
+.box{border-color:rgba(200,178,149,.4)!important}
+#s-clan>div>div:first-child{padding:8px 2px}
+#s-clan h2{max-width:330px}
+#s-clan .panel{padding:20px}
+#s-game .board-wrap{filter:drop-shadow(0 18px 34px rgba(0,0,0,.38))}
+#s-game .coach-head b{color:var(--gold)}
+#s-pass .panel{padding:20px}
+#s-hist .hcard{background:rgba(26,26,26,.8)!important}
+.oe input,.sim input{border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(242,237,230,.17);color:var(--ivory);padding:12px 16px}
+#s-logo .tag-line{color:#B9ADA0}
+@media(max-width:380px){.app{gap:14px}.panel{padding:13px!important}.nav{width:96vw}.nav button{font-size:12px;padding:8px 5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Entrée sonore + commande audio */
+.audio-gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;
+ background:radial-gradient(ellipse at 50% 38%,rgba(111,79,50,.24),transparent 48%),rgba(5,5,5,.97);backdrop-filter:blur(20px)}
+.audio-gate-card{width:min(100%,420px);padding:34px 24px;border:1px solid rgba(200,178,149,.3);border-radius:32px;
+ background:linear-gradient(145deg,rgba(35,32,28,.96),rgba(12,12,12,.97));text-align:center;display:grid;gap:16px;
+ box-shadow:0 25px 90px rgba(0,0,0,.65)}
+.audio-gate-mark{font:800 11px var(--f-body);letter-spacing:.28em;color:var(--gold)}
+.audio-gate h2{font:600 clamp(28px,8vw,38px) var(--f-display);line-height:1.15}
+.audio-gate p{font-size:13px;color:#B9ADA0}
+.audio-gate .btn{min-height:52px}
+.audio-toggle{position:fixed;right:16px;top:max(14px,env(safe-area-inset-top));z-index:30;border:1px solid rgba(200,178,149,.3);
+ border-radius:999px;background:rgba(20,20,20,.84);color:var(--gold);padding:10px 14px;font:700 12px var(--f-body);
+ backdrop-filter:blur(18px);box-shadow:0 8px 25px rgba(0,0,0,.35)}
+.ribbon{position:fixed;pointer-events:none;z-index:-1;top:20%;right:-22%;width:80vw;height:34vh;opacity:.22;
+ border:1px solid rgba(200,178,149,.26);border-left-color:transparent;border-radius:50%;transform:rotate(-24deg);
+ filter:blur(.2px);box-shadow:0 0 45px rgba(200,178,149,.07),inset 0 0 45px rgba(200,178,149,.025)}
+
 </style>
 </head>
 <body>
+
+<div class="ribbon" aria-hidden="true"></div>
+<div class="audio-gate" id="audio-gate">
+  <div class="audio-gate-card">
+    <div class="audio-gate-mark">VICTOIRE &amp; MAT · PRIVATE CHESS CLUB</div>
+    <h2>Le silence.<br>La stratégie.<br>La maîtrise.</h2>
+    <p>Entre dans ton espace de réflexion avec une ambiance musicale originale, conçue pour accompagner ta concentration.</p>
+    <button class="btn pri" id="enter-with-music" type="button">Entrer avec musique</button>
+    <button class="btn" id="enter-muted" type="button">Entrer sans musique</button>
+    <p>Tu pourras couper ou réactiver le son à tout moment.</p>
+  </div>
+</div>
+<button class="audio-toggle" id="audio-toggle" type="button" hidden aria-pressed="false">♫ Son désactivé</button>
+
 
 
 <div class="app">
@@ -448,6 +556,51 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="kingp" d="M46 4H54V12H62V20H54V28H46V20H38V12H46Z M50 30C34 30 26 42 30 54C32 60 38 64 42 66L38 100H62L58 66C62 64 68 60 70 54C74 42 66 30 50 30Z M32 100H68L72 108H28Z M24 108H76L80 122H20Z"/><clipPath id="kclip"><use href="#kingp"/></clipPath></defs></svg>
 <div class="ov" id="ov" hidden><canvas class="fxc" id="fx" aria-hidden="true"></canvas><div class="box" id="ov-box"></div></div>
 <script>
+
+/* ===== Ambiances originales générées localement (aucun fichier musical tiers) ===== */
+const VEMAudio=(()=>{
+  let ctx=null,master=null,layer=null,timer=null,enabled=false,mode='lobby';
+  const patterns={
+    lobby:{bpm:52,chords:[[130.81,164.81,196,261.63],[110,146.83,164.81,220],[98,130.81,164.81,196],[116.54,146.83,174.61,233.08]],melody:[392,329.63,293.66,261.63,329.63,392]},
+    game:{bpm:66,chords:[[110,164.81,220],[98,146.83,196],[123.47,185,246.94],[92.5,138.59,185]],melody:[329.63,293.66,246.94,220,246.94,293.66]}
+  };
+  function tone(freq,duration,volume,wave,when,dest){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=wave||'sine';o.frequency.setValueAtTime(freq,when);
+    g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),when+.8);
+    g.gain.exponentialRampToValueAtTime(.0001,when+duration);
+    o.connect(g);g.connect(dest);o.start(when);o.stop(when+duration+.08);
+  }
+  function phrase(){
+    if(!enabled||!ctx||!layer)return;
+    const p=patterns[mode],now=ctx.currentTime,ch=p.chords[Math.floor(Date.now()/8000)%p.chords.length];
+    ch.forEach((n,i)=>tone(n,6.8,i===0?.025:.014,'sine',now,layer));
+    tone(ch[0]/2,7,.025,'triangle',now,layer);
+    const m=p.melody[Math.floor(Date.now()/4000)%p.melody.length];
+    tone(m,3,.014,'sine',now+1.1,layer);
+    timer=setTimeout(phrase,Math.round(60000/p.bpm*4));
+  }
+  function fadeTo(next){
+    if(!ctx||!enabled)return;
+    clearTimeout(timer);
+    const now=ctx.currentTime;
+    if(layer){layer.gain.cancelScheduledValues(now);layer.gain.setTargetAtTime(.0001,now,.8);}
+    const g=ctx.createGain();g.gain.setValueAtTime(.0001,now);g.gain.setTargetAtTime(.48,now,.9);g.connect(master);layer=g;mode=next;phrase();
+  }
+  async function start(){
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.55;
+      const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=1100;filter.Q.value=.5;
+      master.connect(filter);filter.connect(ctx.destination);}
+    await ctx.resume();enabled=true;fadeTo('lobby');updateButton();return true;
+  }
+  function setMode(next){if(enabled&&next!==mode)fadeTo(next);}
+  function stop(){enabled=false;clearTimeout(timer);if(layer&&ctx){layer.gain.setTargetAtTime(.0001,ctx.currentTime,.22);}updateButton();}
+  async function toggle(){if(enabled){stop();return;}await start();setMode(mode);}
+  function updateButton(){const b=document.getElementById('audio-toggle');if(b){b.hidden=false;b.textContent=enabled?(mode==='game'?'♫ Ambiance partie':'♫ Ambiance réflexion'):'♫ Son désactivé';b.setAttribute('aria-pressed',String(enabled));}}
+  return {start,stop,toggle,setMode,get enabled(){return enabled;}};
+})();
+
 /* ===== Moteur d'échecs ===== */
 const FILES='abcdefgh';
 const GL={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'};
@@ -1203,6 +1356,7 @@ const chip=(t,k)=>'<span class="chip'+(k?' gold':'')+'">'+t+'</span>';
 const tagHTML=tags=>tags.slice(0,4).map(t=>chip(t,KEYT.includes(t))).join('');
 
 function show(name){
+  if(name==='game')VEMAudio.setMode('game');else if(name==='clan'||name==='hist'||name==='pass')VEMAudio.setMode('lobby');
   for(const id of SCREENS)$('#s-'+id).hidden=id!==name;
   $('#nav').hidden=name==='logo';
   $('#t-play').setAttribute('aria-current',(name==='clan'||name==='game')?'page':'false');
@@ -1689,6 +1843,9 @@ $('#levels').addEventListener('click',e=>{
 $('#t-play').addEventListener('click',()=>show(G?'game':'clan'));
 $('#t-hist').addEventListener('click',()=>show('hist'));
 $('#skip').addEventListener('click',endLogo);
+$('#enter-with-music').addEventListener('click',async()=>{await VEMAudio.start();$('#audio-gate').hidden=true;});
+$('#enter-muted').addEventListener('click',()=>{$('#audio-gate').hidden=true;VEMAudio.stop();});
+$('#audio-toggle').addEventListener('click',()=>VEMAudio.toggle());
 $('#h-list').addEventListener('click',e=>{
   const del=e.target.closest('[data-del]');
   if(del){saveH(loadH().filter(r=>String(r.id)!==del.dataset.del));renderHist();return;}
