@@ -2007,7 +2007,7 @@ function chartSVG(pts,opt){
   const xl='<text class="cl" x="'+xs[0].toFixed(1)+'" y="'+(H-8)+'" text-anchor="start">'+(opt.first||'départ')+'</text>'
     +(n>1?'<text class="cl" x="'+xs[n-1].toFixed(1)+'" y="'+(H-8)+'" text-anchor="end">'+(opt.lastLabel||'match '+(n-1))+'</text>':'');
   const mk='<g id="pr-mk" style="display:none"><line class="mk" id="pr-mkl" y1="'+T+'" y2="'+(H-B)+'"/><circle class="mkc" id="pr-mkc" r="6.5"/></g>';
-  const svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(opt.aria||'Courbe de progression')+'"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2B134" stop-opacity=".42"/><stop offset="1" stop-color="#F2B134" stop-opacity="0"/></linearGradient></defs>'
+  const svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(opt.aria||'Courbe de progression')+'"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8B295" stop-opacity=".42"/><stop offset="1" stop-color="#C8B295" stop-opacity="0"/></linearGradient></defs>'
     +g+base+lab+(n>1?'<path class="ca" d="'+area+'"/><path class="cln" pathLength="1" d="'+line+'"/>':'')+ring+dots+xl+mk+'</svg>';
   return {svg,xs,ys};
 }
