@@ -2,4 +2,4 @@
 
 Jeu d'échecs avec un coach stratégique : indice par flèche, barre de pression, fiche de l'adversaire, plan de victoire en moins de 19 coups, progression et animations 3D de fin de partie.
 
-Ouvre simplement `index.html` dans un navigateur, ou visite la page hébergée par GitHub Pages (lien donné une fois activé).
+Ouvre simplement `index.html` dans un navigateur, ou visite la page hébergée par GitHub Pages (lien donné une fois activé).\n\n## Moteur Stockfish\n\nVICTOIRE & MAT charge Stockfish.js 19.0.1 (build WebAssembly **lite single-threaded**) dans un Web Worker depuis jsDelivr : https://www.npmjs.com/package/stockfish et https://github.com/nmrugg/stockfish.js. Le moteur utilise le protocole UCI et fonctionne séparément du code de l'interface.\n\nStockfish.js est distribué sous licence GNU GPL v3. Licence : https://www.gnu.org/licenses/gpl-3.0.html. Source du moteur : https://github.com/nmrugg/stockfish.js ; moteur amont : https://github.com/official-stockfish/Stockfish. Le build lite est plus léger que le build complet ; aucune cote Elo fixe n'est garantie.\n
