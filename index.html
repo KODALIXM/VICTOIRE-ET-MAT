@@ -432,16 +432,16 @@ function sfInit(){
         if(line==='readyok'){SF.ready=true;finish(true);return;}
         const job=SF.pending;if(!job)return;
         if(line.startsWith('info ')){
-          const dm=line.match(/\\bdepth (\\d+)/),cm=line.match(/\\bscore cp (-?\\d+)/),mm=line.match(/\\bscore mate (-?\\d+)/),nm=line.match(/\\bnodes (\\d+)/),pm=line.match(/\\bpv (.+)$/);
+          const dm=line.match(/\bdepth (\\d+)/),cm=line.match(/\bscore cp (-?\\d+)/),mm=line.match(/\bscore mate (-?\\d+)/),nm=line.match(/\bnodes (\\d+)/),pm=line.match(/\bpv (.+)$/);
           if(dm)job.depth=Number(dm[1]);
           if(cm)job.score=Number(cm[1]);
           if(mm){const n=Number(mm[1]);job.score=n>0?99999-Math.abs(n)*100:-99999+Math.abs(n)*100;job.mate=Math.abs(n);job.mated=n<0;}
           if(nm)job.nodes=Number(nm[1]);
-          if(pm)job.pv=pm[1].trim().split(/\\s+/);
+          if(pm)job.pv=pm[1].trim().split(/\s+/);
           return;
         }
         if(line.startsWith('bestmove ')){
-          const uci=line.split(/\\s+/)[1],best=uciToMove(job.state,uci);
+          const uci=line.split(/\s+/)[1],best=uciToMove(job.state,uci);
           let cur=job.state,lineMoves=[];
           for(const token of (job.pv||[]).slice(0,24)){
             const m=uciToMove(cur,token);if(!m)break;
