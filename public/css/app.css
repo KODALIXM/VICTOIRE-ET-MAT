@@ -334,3 +334,9 @@ body{overflow-x:hidden}
 .oa-or:before,.oa-or:after{content:"";flex:1;height:1px;background:var(--navy-3)}
 .pc{font-family:var(--f-body)}.pc li,.pc-e,.pc-k,.pc-b{font-family:var(--f-body)}
 .pc-p small{font:700 14px var(--f-body);opacity:.7}
+
+/* Indice : point lumineux orbital */
+.orb{transform-box:view-box;animation:orbit 1.6s linear infinite}
+.orb-d{fill:#fff7d6}.orb-g{fill:rgba(242,177,52,.45);filter:blur(.04px)}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.orb{animation:none}}

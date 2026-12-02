@@ -41,11 +41,12 @@ const fcfa=n=>n.toLocaleString('fr-FR')+' FCFA';
 const chip=(t,k)=>'<span class="chip'+(k?' gold':'')+'">'+t+'</span>';
 const tagHTML=tags=>tags.slice(0,4).map(t=>chip(t,KEYT.includes(t))).join('');
 
-function gated(){return SRV!=='absent'&&!ME;}
+function gated(){return false;}
 function show(name,mode){
   if(name!=='logo'&&name!=='acc'&&gated()){name='acc';mode='replace';}
   for(const id of SCREENS)$('#s-'+id).hidden=id!==name;
-  $('#nav').hidden=name==='logo'||gated();
+  $('#nav').hidden=name==='logo';
+  $('#t-acc').hidden=SRV==='absent';
   const cur=n=>(n?'page':'false');
   $('#t-play').setAttribute('aria-current',cur(name==='clan'||name==='game'));
   $('#t-hist').setAttribute('aria-current',cur(name==='hist'));
@@ -359,8 +360,6 @@ function renderBoard(){
     const i=flip?63-k:k,p=s.b[i],dark=((i>>3)+(i&7))%2===1;
     let cls='sq '+(dark?'d':'l');
     if(i===g.sel)cls+=' sel';
-    if(hm&&i===hm.f)cls+=' hf';
-    if(hm&&i===hm.t)cls+=' ht';
     if(g.lastOpp&&(i===g.lastOpp.f||i===g.lastOpp.t))cls+=' lo';
     if(g.lastMv&&i===g.lastMv.t)cls+=' lm';
     if(i===ck)cls+=' chk';
@@ -376,23 +375,9 @@ function renderBoard(){
   $('#board').innerHTML=h;
 }
 function arrowSVG(m,flip){
-  const pos=i=>[(flip?7-(i&7):(i&7))+0.5,(flip?7-(i>>3):(i>>3))+0.5];
-  const a=pos(m.f),z=pos(m.t),dx=z[0]-a[0],dy=z[1]-a[1];
-  const kn=(Math.abs(dx)===1&&Math.abs(dy)===2)||(Math.abs(dx)===2&&Math.abs(dy)===1);
-  const pts=[a];
-  if(kn)pts.push(Math.abs(dy)===2?[a[0],z[1]]:[z[0],a[1]]);
-  pts.push(z);
-  const last=pts[pts.length-1],prev=pts[pts.length-2];
-  let ux=last[0]-prev[0],uy=last[1]-prev[1];const L=Math.hypot(ux,uy);ux/=L;uy/=L;
-  const tip=[last[0]-ux*0.34,last[1]-uy*0.34],base=[tip[0]-ux*0.38,tip[1]-uy*0.38],nx=-uy,ny=ux;
-  const head=[tip,[base[0]+nx*0.24,base[1]+ny*0.24],[base[0]-nx*0.24,base[1]-ny*0.24]];
-  const sh=pts.slice(0,-1).concat([[base[0]+ux*0.06,base[1]+uy*0.06]]);
-  const fx=sh[1][0]-sh[0][0],fy=sh[1][1]-sh[0][1],fl=Math.hypot(fx,fy)||1,off=fl<1.2?0.08:0.22;
-  sh[0]=[sh[0][0]+fx/fl*off,sh[0][1]+fy/fl*off];
-  const P=arr=>arr.map(q=>q[0].toFixed(3)+','+q[1].toFixed(3)).join(' ');
-  return '<svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"><polyline class="ar-o" points="'+P(sh)+'"/><polyline class="ar-s" points="'+P(sh)+'"/>'
-    +'<polygon class="ar-h" points="'+P(head)+'"/><circle class="ar-r" cx="'+z[0]+'" cy="'+z[1]+'" r=".44"/><circle class="ar-d" cx="'+z[0]+'" cy="'+z[1]+'" r=".1"/>'
-    +'<circle class="ar-d" cx="'+a[0]+'" cy="'+a[1]+'" r=".12"/></svg>';
+  /* Indice minimal : un seul point lumineux qui tourne autour de la case à jouer (plus de flèche). */
+  const x=(flip?7-(m.t&7):(m.t&7))+0.5,y=(flip?7-(m.t>>3):(m.t>>3))+0.5;
+  return '<svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"><g class="orb" style="transform-origin:'+x+'px '+y+'px"><circle class="orb-g" cx="'+(x+0.3)+'" cy="'+y+'" r=".2"/><circle class="orb-d" cx="'+(x+0.3)+'" cy="'+y+'" r=".1"/></g></svg>';
 }
 function overText(){
   const o=G.over;
@@ -1105,7 +1090,7 @@ $('#acc-root').addEventListener('submit',async e=>{
     if(f.id==='acc-form'){
       const r=await Net.post(ACC_TAB==='login'?'api/login':'api/register',{username:f.username.value.trim(),password:f.password.value});
       ME=r.me;kind='ranked';
-      toast(ACC_TAB==='login'?'Connecté.':'Compte créé. Bienvenue !');show('clan');
+      toast(ACC_TAB==='login'?'Connecté.':'Compte créé. Bienvenue !');renderAcc();
     }else if(f.id==='redeem-form'){
       const r=await Net.post('api/redeem',{code:f.code.value});
       ME=r.me;toast('Pass activé : '+ME.tierLabel+'.');renderAcc();
@@ -1141,7 +1126,7 @@ function oauthHash(){
   show(ME?'clan':'acc');
 }
 async function initAccount(){
-  try{CFG=await Net.get('api/config');SRV='ok';}catch(e){SRV=(e&&e.error==='serveur_absent')||!e||!e.status?'absent':'ok';}
+  try{CFG=await Net.get('api/config');SRV='ok';}catch(e){SRV=(e&&e.error==='serveur_absent')||location.protocol==='file:'?'absent':SRV;}
   try{const r=await Net.get('api/me');ME=r.me;SRV='ok';if(!kindTouched)kind='ranked';}catch(e){ME=null;}
   if(CUR_SCREEN!=='logo'&&gated()){show('acc','replace');return;}
   if(CUR_SCREEN==='clan')renderClan();else if(CUR_SCREEN==='acc')renderAcc();
