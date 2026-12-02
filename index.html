@@ -2230,6 +2230,11 @@ function vmMusicToggle(){
  b.setAttribute('aria-label',VMAudio.enabled?'Couper la musique':'Activer la musique');
 }
 $('#music-toggle').addEventListener('click',vmMusicToggle);
+document.addEventListener('pointerdown',e=>{
+ if(VMAudio.started||e.target.closest('#music-toggle'))return;
+ VMAudio.enabled=true;vmAudioInit();vmAudioMode(VMAudio.mode);
+ const b=$('#music-toggle');b.setAttribute('aria-pressed','true');b.textContent='♫ MUSIQUE · ON';b.setAttribute('aria-label','Couper la musique');
+},{once:true,passive:true});
 document.addEventListener('pointerdown',()=>{
  if(!VMAudio.started&&VMAudio.enabled)vmAudioInit();
  if(VMAudio.ctx&&VMAudio.ctx.state==='suspended')VMAudio.ctx.resume();
