@@ -432,7 +432,7 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
         <h4 style="margin-top:0">Évalue ton propre Elo</h4>
         <p class="muted" style="font-size:13px">Choisis un niveau cible. Hibou règle Stockfish pour jouer contre toi à cette force. Le résultat contribue à ton estimation Elo ; plusieurs parties sont nécessaires pour une estimation plus stable.</p>
         <label for="elo-target" class="muted" style="font-size:13px">Niveau cible du test : <b id="elo-target-label" style="color:var(--gold)">1 200 Elo</b></label>
-        <input id="elo-target" type="range" min="400" max="3190" step="50" value="1200">
+        <input id="elo-target" type="range" min="400" max="3190" step="10" value="1200">
         <p class="muted" id="elo-engine-note" style="font-size:12px">Stockfish 19 ajuste sa force au niveau choisi. La plage native Elo du moteur commence à 1 320.</p>
         <button type="button" class="btn pri" id="start-elo-test" style="width:100%;margin-top:10px">Commencer mon test Elo</button>
       </div>
