@@ -381,6 +381,103 @@ const isW=p=>p<'a';
 const col=p=>p?(isW(p)?'w':'b'):'';
 const other=c=>c==='w'?'b':'w';
 
+/* ===== Stockfish 19 (WebAssembly / UCI) =====
+   Moteur chargé dans un Worker séparé. Le build lite-single évite
+   SharedArrayBuffer et reste adapté à GitHub Pages / Android.
+*/
+const SF_URL='https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/';
+const SF={worker:null,ready:false,loading:null,pending:null,seq:0};
+function stateFen(s){
+  const rows=[];
+  for(let r=0;r<8;r++){
+    let row='',empty=0;
+    for(let c=0;c<8;c++){
+      const p=s.b[r*8+c];
+      if(!p)empty++;
+      else{if(empty){row+=empty;empty=0;}row+=p;}
+    }
+    if(empty)row+=empty;
+    rows.push(row);
+  }
+  const castle=['K','Q','k','q'].filter(k=>s.cast[k]).join('')||'-';
+  return rows.join('/')+' '+s.turn+' '+castle+' '+(s.ep>=0?sqName(s.ep):'-')+' '+s.half+' '+s.full;
+}
+function squareIndex(txt){
+  if(!/^[a-h][1-8]$/.test(txt))return -1;
+  return (8-Number(txt[1]))*8+FILES.indexOf(txt[0]);
+}
+function uciToMove(s,uci){
+  if(!uci||uci.length<4)return null;
+  const f=squareIndex(uci.slice(0,2)),t=squareIndex(uci.slice(2,4));
+  if(f<0||t<0)return null;
+  const promo=(uci[4]||'q').toLowerCase();
+  return legal(s).find(m=>m.f===f&&m.t===t&&(!m.pc||m.pc.toLowerCase()===promo))
+    ||legal(s).find(m=>m.f===f&&m.t===t);
+}
+function sfInit(){
+  if(SF.ready)return Promise.resolve(true);
+  if(SF.loading)return SF.loading;
+  SF.loading=new Promise(resolve=>{
+    let settled=false;
+    const finish=ok=>{if(settled)return;settled=true;if(!ok){SF.loading=null;SF.ready=false;}resolve(ok);};
+    try{
+      const bootstrap='self.Module={locateFile:function(path){return "'+SF_URL+'"+path;}};importScripts("'+SF_URL+'stockfish-19-lite-single.js");';
+      const blob=new Blob([bootstrap],{type:'text/javascript'});
+      const blobUrl=URL.createObjectURL(blob);
+      const worker=new Worker(blobUrl);
+      SF.worker=worker;
+      worker.onmessage=ev=>{
+        const line=String(ev.data&&ev.data.data!==undefined?ev.data.data:ev.data);
+        if(line==='uciok'){worker.postMessage('isready');return;}
+        if(line==='readyok'){SF.ready=true;finish(true);return;}
+        const job=SF.pending;if(!job)return;
+        if(line.startsWith('info ')){
+          const dm=line.match(/\bdepth (\d+)/),cm=line.match(/\bscore cp (-?\d+)/),mm=line.match(/\bscore mate (-?\d+)/),nm=line.match(/\bnodes (\d+)/),pm=line.match(/\bpv (.+)$/);
+          if(dm)job.depth=Number(dm[1]);
+          if(cm)job.score=Number(cm[1]);
+          if(mm){const n=Number(mm[1]);job.score=n>0?99999-Math.abs(n)*100:-99999+Math.abs(n)*100;job.mate=Math.abs(n);job.mated=n<0;}
+          if(nm)job.nodes=Number(nm[1]);
+          if(pm)job.pv=pm[1].trim().split(/\s+/);
+          return;
+        }
+        if(line.startsWith('bestmove ')){
+          const uci=line.split(/\s+/)[1],best=uciToMove(job.state,uci);
+          let cur=job.state,lineMoves=[];
+          for(const token of (job.pv||[]).slice(0,24)){
+            const m=uciToMove(cur,token);if(!m)break;
+            lineMoves.push(m);cur=apply(cur,m);
+          }
+          if(best){
+            if(!lineMoves.length||lineMoves[0].f!==best.f||lineMoves[0].t!==best.t)lineMoves.unshift(best);
+            const result={best,score:job.score||0,depth:job.depth||1,nodes:job.nodes||0,line:lineMoves,
+              mate:job.mate||0,mated:!!job.mated,engine:'Stockfish 19 Lite'};
+            SF.pending=null;clearTimeout(job.timer);job.resolve(result);
+          }else{SF.pending=null;clearTimeout(job.timer);job.resolve(null);}
+        }
+      };
+      worker.onerror=()=>{finish(false);if(SF.pending){const j=SF.pending;SF.pending=null;clearTimeout(j.timer);j.resolve(null);}};
+      worker.postMessage('uci');
+      setTimeout(()=>finish(false),18000);
+    }catch(e){finish(false);}
+  });
+  return SF.loading;
+}
+async function sfAnalyze(s,movetime){
+  const ok=await sfInit();if(!ok||!SF.worker||SF.pending)return null;
+  return new Promise(resolve=>{
+    const job={state:s,resolve,score:0,depth:0,nodes:0,pv:[],mate:0,mated:false,timer:null};
+    SF.pending=job;
+    job.timer=setTimeout(()=>{
+      if(SF.pending!==job)return;
+      SF.worker.postMessage('stop');
+      SF.pending=null;resolve(null);
+    },movetime+7000);
+    SF.worker.postMessage('position fen '+stateFen(s));
+    SF.worker.postMessage('go movetime '+movetime);
+  });
+}
+
+
 function newState(){
   const b=[];
   for(const ch of START.replace(/\//g,'')){ if(ch>='1'&&ch<='8'){for(let k=0;k<+ch;k++)b.push('');} else b.push(ch); }
@@ -1063,25 +1160,28 @@ function coachBuild(r,s){
   return {best,sc:r.score,text:moveText(s,best),why:describe(s,best),a:analyze(s,G.user),tags:tactics(s,best,true),opps:opportunities(s),
     mate:r.mate,mated:r.mated,line:r.line,lineTxt:lineText(s,r.line),deep:false,depth:r.depth,note:''};
 }
-function coachThink(){
+async function coachThink(){
   const g=G;g.busy=true;g.coach=null;render();
-  setTimeout(()=>{
+  setTimeout(async()=>{
     if(g!==G)return;
-    const s=g.s,r=e2think(s,650,16,g.hh.slice(0,-1));
+    const s=g.s,key=posKey(s);
+    const r=await sfAnalyze(s,1500)||e2think(s,650,16,g.hh.slice(0,-1));
+    if(g!==G||posKey(g.s)!==key)return;
     if(!r){g.busy=false;render();return;}
     g.coach=coachBuild(r,s);g.eval=r.score;g.busy=false;render();
-    const co=g.coach,key=posKey(s);
+    const co=g.coach;
     setTimeout(()=>{if(g!==G||g.coach!==co||posKey(g.s)!==key||g.over)return;refine(co);},40);
   },40);
 }
-function refine(co){
-  const g=G,s=g.s;
-  const r=e2think(s,3800,28,g.hh.slice(0,-1));
+async function refine(co){
+  const g=G,s=g.s,key=posKey(s);
+  const r=await sfAnalyze(s,4500)||e2think(s,3800,28,g.hh.slice(0,-1));
+  if(g!==G||posKey(g.s)!==key||g.over)return;
   if(r&&r.depth>=co.depth){
     const changed=r.best.f!==co.best.f||r.best.t!==co.best.t||r.best.pc!==co.best.pc;
     co.best=r.best;co.sc=r.score;co.mate=r.mate;co.mated=r.mated;co.line=r.line;co.lineTxt=lineText(s,r.line);co.depth=r.depth;
     co.text=moveText(s,r.best);co.why=describe(s,r.best);co.tags=tactics(s,r.best,true);
-    if(changed)co.note='Le coach a affiné son conseil après un calcul plus profond.';
+    if(changed)co.note='Stockfish a affiné son conseil après un calcul plus approfondi.';
     g.eval=r.score;
   }
   co.deep=true;render();
