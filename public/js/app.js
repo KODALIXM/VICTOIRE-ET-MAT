@@ -19,7 +19,7 @@ function saveH(a){mem=a;try{localStorage.setItem(KEY,JSON.stringify(a));return t
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let toastT=null;
 function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},ms||3800);}
-const ERR={non_connecte:'Session expirée : reconnecte-toi.',identifiants_invalides:'Pseudo ou mot de passe incorrect.',compte_verrouille_temporairement:'Trop d\'essais. Réessaie dans 15 minutes.',
+const ERR={refuse:'Connexion annulée.',etat_invalide:'Connexion expirée : réessaie.',email_non_verifie:'Adresse e-mail non vérifiée chez le fournisseur.',echec:'Connexion impossible pour le moment. Réessaie ou utilise un pseudo.',non_connecte:'Session expirée : reconnecte-toi.',identifiants_invalides:'Pseudo ou mot de passe incorrect.',compte_verrouille_temporairement:'Trop d\'essais. Réessaie dans 15 minutes.',
   trop_de_requetes:'Trop de requêtes. Patiente un instant.',pseudo_invalide:'Pseudo : 3 à 20 caractères (lettres, chiffres, _ . -).',mot_de_passe_invalide:'Mot de passe : 8 caractères minimum.',
   pseudo_pris:'Ce pseudo est déjà pris.',code_invalide:'Code invalide.',code_inconnu:'Code inconnu.',code_deja_utilise:'Ce code a déjà été utilisé.',pass_deja_actif:'Ce Pass est déjà actif sur ton compte.',
   trop_d_essais:'Trop d\'essais. Réessaie plus tard.',limite_quotidienne:'Limite de parties gratuites atteinte pour aujourd\'hui.',coup_illegal:'Coup refusé par le serveur.',
@@ -1011,17 +1011,62 @@ $('#resume-panel').addEventListener('click',e=>{
 let ACC_TAB='login';
 const CFG_DEFAULT={tiers:{none:{label:'Gratuit',min:400,max:400,price:0},simple:{label:'Pass Simple',min:400,max:1000,price:2000},max:{label:'Pass Max',min:1000,max:2000,price:4000},premium:{label:'Pass Premium Plus',min:2000,max:3600,price:10000}},order:['simple','max','premium'],freeDaily:5,purchaseInfo:''};
 function cfgNow(){return CFG||CFG_DEFAULT;}
+
+const PERKS={none:['5 parties classées par jour','Entraînement illimité hors-ligne','Coach stratégique'],
+  simple:['Parties illimitées','Progression Elo 400 → 1 000','Historique et courbe Elo'],
+  max:['Parties illimitées','Progression Elo Elo 1\u00a0000 → 2\u00a0000','Adversaires plus forts'],
+  premium:['Parties illimitées','Progression Elo Elo 2\u00a0000 → 3\u00a0600','Niveau expert, rang Légende']};
+function pricingHTML(owned){
+  const c=cfgNow(),ids=['none'].concat(c.order);
+  let h='<h4 style="margin:6px 0 0">Tarifs</h4><div class="pz" id="pz" tabindex="0" aria-label="Choisis ton Pass : fais glisser les cartes">';
+  ids.forEach((t,i)=>{
+    const x=c.tiers[t]||CFG_DEFAULT.tiers[t],own=t==='none'?false:owned.includes(t);
+    h+='<article class="pc pc-'+t+'" data-i="'+i+'"><div class="pc-sh"></div><div class="pc-in"><span class="pc-k">'+(t==='premium'?'Le plus complet':t==='max'?'Populaire':t==='none'?'Pour commencer':'Essentiel')+'</span>'
+      +'<h3>'+esc(x.label)+'</h3><div class="pc-p">'+(x.price?'<b>'+x.price.toLocaleString('fr-FR')+'</b> <small>FCFA</small>':'<b>0</b> <small>FCFA</small>')+'</div>'
+      +'<div class="pc-e">Elo '+x.min.toLocaleString('fr-FR')+(x.max>x.min?' – '+x.max.toLocaleString('fr-FR'):'')+'</div><ul>'+PERKS[t].map(k=>'<li>'+esc(k)+'</li>').join('')+'</ul>'
+      +(t==='none'?'<div class="pc-b off">Inclus</div>':own?'<div class="pc-b own">Actif</div>':'<button type="button" class="pc-b" data-go="'+(ME?'redeem':'signup')+'">'+(ME?'Activer avec un code':'Créer un compte')+'</button>')
+      +'</div></article>';
+  });
+  return h+'</div><div class="pz-dots" id="pz-dots">'+ids.map((_,i)=>'<i data-i="'+i+'"></i>').join('')+'</div>';
+}
+function initPricing(start){
+  const z=$('#pz');if(!z)return;
+  const cards=[...z.children],dots=[...document.querySelectorAll('#pz-dots i')];
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let raf=0;
+  function paint(){
+    raf=0;const mid=z.scrollLeft+z.clientWidth/2;let best=0,bd=1e9;
+    cards.forEach((c,i)=>{
+      const d=(c.offsetLeft+c.offsetWidth/2-mid)/c.offsetWidth,a=Math.min(Math.abs(d),2);
+      c.style.transform=calm?'none':'translateZ('+(-a*90)+'px) rotateY('+(-Math.max(-1.6,Math.min(1.6,d))*32)+'deg) scale('+(1-a*.08)+')';
+      c.style.opacity=String(1-Math.min(a,1.4)*.32);
+      c.style.zIndex=String(10-Math.round(a*3));
+      if(Math.abs(d)<bd){bd=Math.abs(d);best=i;}
+    });
+    dots.forEach((e,i)=>e.classList.toggle('on',i===best));
+  }
+  z.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint);},{passive:true});
+  dots.forEach((e,i)=>e.addEventListener('click',()=>z.scrollTo({left:cards[i].offsetLeft-(z.clientWidth-cards[i].offsetWidth)/2,behavior:calm?'auto':'smooth'})));
+  const go=cards[Math.min(start,cards.length-1)];
+  z.scrollLeft=go.offsetLeft-(z.clientWidth-go.offsetWidth)/2;paint();
+}
+function oauthHTML(){
+  const pv=(cfgNow().providers||[]);if(!pv.length)return '';
+  const lab={google:'Google',microsoft:'Microsoft'},ic={google:'G',microsoft:'M'};
+  return '<div class="oa">'+pv.map(k=>'<a class="oab oab-'+k+'" href="api/oauth/'+k+'/start"><i>'+ic[k]+'</i>Continuer avec '+lab[k]+'</a>').join('')+'<div class="oa-or"><span>ou avec un pseudo</span></div></div>';
+}
 function renderAcc(){
   const el=$('#acc-root');
   if(!ME){
     const reg=ACC_TAB==='register';
     el.innerHTML='<h2>Compte</h2><div class="panel"><div class="seg" id="acc-tabs"><button type="button" data-t="login" aria-pressed="'+!reg+'">Connexion</button><button type="button" data-t="register" aria-pressed="'+reg+'">Créer un compte</button></div>'
-      +'<form id="acc-form" novalidate style="display:grid;gap:12px;margin-top:14px">'
+      +oauthHTML()+'<form id="acc-form" novalidate style="display:grid;gap:12px;margin-top:14px">'
       +'<label class="lbl">Pseudo<input class="inp" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>'
       +'<label class="lbl">Mot de passe<input class="inp" name="password" type="password" autocomplete="'+(reg?'new-password':'current-password')+'" maxlength="128" required></label>'
       +'<p class="muted" id="acc-err" role="alert" style="min-height:20px;font-size:13px">'+(reg?'Pseudo : 3 à 20 caractères. Mot de passe : 8 caractères minimum.':'')+'</p>'
       +'<button class="btn pri" type="submit">'+(reg?'Créer mon compte':'Se connecter')+'</button></form></div>'
-      +'<div class="panel"><h4 style="margin-top:0">Pourquoi un compte ?</h4><p class="muted" style="font-size:13px">Ton Elo, tes Pass et ton compteur de '+cfgNow().freeDaily+' parties gratuites par jour sont conservés sur le serveur : ils ne peuvent pas être modifiés depuis ton téléphone. L\'entraînement reste libre et hors-ligne.</p></div>';
+      +'<div class="panel"><h4 style="margin-top:0">Pourquoi un compte ?</h4><p class="muted" style="font-size:13px">Ton Elo, tes Pass et ton compteur de '+cfgNow().freeDaily+' parties gratuites par jour sont conservés sur le serveur : ils ne peuvent pas être modifiés depuis ton téléphone. L\'entraînement reste libre et hors-ligne.</p></div>'+pricingHTML([]);
+    initPricing(2);
     return;
   }
   const c=cfgNow(),d=ME.daily;
@@ -1031,19 +1076,18 @@ function renderAcc(){
     +'<p class="muted" style="font-size:13px;margin-top:6px">'+(ME.ceiling>400?'Plafond actuel : '+ME.ceiling+' (progression dans la limite de ton Pass).':'Sans Pass, l\'Elo reste à 400. Débloque un Pass pour progresser.')+'</p>'
     +'<p style="margin-top:8px">'+(d.remaining===null?'<b>Parties illimitées</b> avec ton Pass.':'<b>'+d.remaining+' / '+d.limit+'</b> parties gratuites restantes aujourd\'hui (remise à zéro à minuit, heure d\'Abidjan).')+'</p>'
     +'<p class="muted" style="font-size:13px;margin-top:4px">'+ME.games+' partie'+(ME.games>1?'s':'')+' · '+ME.wins+' V · '+ME.draws+' N · '+ME.losses+' D</p></div>';
-  h+='<h4 style="margin:6px 0 0">Pass</h4><div class="tiers">';
-  for(const t of c.order){
-    const x=c.tiers[t],own=ME.passes.includes(t);
-    h+='<div class="tier'+(own?' own':'')+'"><div><b>'+esc(x.label)+'</b><div class="muted" style="font-size:13px">Elo '+x.min.toLocaleString('fr-FR')+' – '+x.max.toLocaleString('fr-FR')+'</div></div><div class="tprice">'+(own?'<span class="chip good">Actif</span>':fcfa(x.price))+'</div></div>';
-  }
-  h+='</div><div class="panel"><h4 style="margin-top:0">Activer un Pass</h4>'
+  h+=pricingHTML(ME.passes);
+  h+='<div class="panel" id="redeem-box"><h4 style="margin-top:0">Activer un Pass</h4>'
     +'<form id="redeem-form" novalidate style="display:grid;gap:10px"><label class="lbl">Code d\'activation<input class="inp" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="XXXX-XXXX-XXXX-XXXX"></label>'
     +'<p class="muted" id="red-err" role="alert" style="min-height:20px;font-size:13px"></p><button class="btn pri" type="submit">Activer</button></form>'
     +'<p class="muted" style="font-size:13px;margin-top:10px">'+esc(c.purchaseInfo||'Pour obtenir un code, contacte l\'administrateur de VICTOIRE & MAT.')+' Le Pass débloque la progression de sa tranche : il ne donne pas automatiquement l\'Elo maximum.</p></div>'
     +'<div class="actions"><button class="btn" id="b-logout" type="button">Se déconnecter</button></div>';
   el.innerHTML=h;
+  initPricing(Math.max(1,ME.passes.length?cfgNow().order.indexOf(ME.passes[ME.passes.length-1])+2:1));
 }
 $('#acc-root').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){if(g.dataset.go==='signup'){ACC_TAB='register';renderAcc();const f=$('#acc-form');if(f)f.scrollIntoView({behavior:'smooth'});}else{const b=$('#redeem-box');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});const i=b.querySelector('input');if(i)i.focus({preventScroll:true});}}return;}
   const t=e.target.closest('#acc-tabs [data-t]');
   if(t){ACC_TAB=t.dataset.t;renderAcc();return;}
   if(e.target.closest('#b-logout')){
@@ -1087,9 +1131,17 @@ addEventListener('popstate',e=>{
 });
 
 /* ===== Démarrage du compte ===== */
+function oauthHash(){
+  const h=location.hash;if(!/^#oauth(_err=|=)/.test(h))return;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(h==='#oauth=ok'){kind='ranked';setTimeout(()=>toast('Connecté.'),300);}
+  else{const k=h.split('=')[1];setTimeout(()=>toast(ERR[k]||ERR.echec),300);}
+  show('acc');
+}
 async function initAccount(){
   try{CFG=await Net.get('api/config');}catch(e){}
   try{const r=await Net.get('api/me');ME=r.me;if(!kindTouched)kind='ranked';}catch(e){ME=null;}
   if(CUR_SCREEN==='clan')renderClan();else if(CUR_SCREEN==='acc')renderAcc();
+  oauthHash();
 }
 initAccount();

@@ -47,3 +47,10 @@ Copier régulièrement `DATA_DIR/db.json` (comptes, Elo, Pass, codes hachés).
 3. Récupérer `ADMIN_TOKEN` dans Environment, puis ouvrir l'adresse `https://…onrender.com` sur Android → Réglages → Installer.
 4. **Plan gratuit = test uniquement** (service endormi, aucune persistance). Pour la production : plan payant + disque (lignes commentées dans `render.yaml`).
 Hébergement statique gratuit (entraînement seulement, sans comptes ni Pass) : Netlify/GitHub Pages sur le dossier `public/` après `node scripts/stamp.js` ; `netlify.toml` est fourni.
+
+## 8. Connexion Google / Microsoft (optionnel, gratuit)
+Les boutons n'apparaissent que si les variables existent (sinon : pseudo + mot de passe uniquement).
+1. Définis `PUBLIC_URL` (ex. `https://mon-site.onrender.com`, sans `/` final).
+2. Google : console.cloud.google.com → API et services → Identifiants → ID client OAuth (application Web). URI de redirection : `PUBLIC_URL/api/oauth/google/callback`. Variables : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+3. Microsoft : portal.azure.com → Entra ID → Inscriptions d'applications → comptes personnels et professionnels. URI de redirection (Web) : `PUBLIC_URL/api/oauth/microsoft/callback`. Variables : `MS_CLIENT_ID`, `MS_CLIENT_SECRET`.
+4. Redémarre le serveur. Testé avec un faux fournisseur (tests/oauth.test.js) ; non testé avec les vrais Google/Microsoft.

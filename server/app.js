@@ -31,11 +31,11 @@ function createApp(over){
   function activeOf(u){const g=u.activeGame&&db.games[u.activeGame];return g&&g.status==='active'?g:null;}
   function me(u){
     const g=activeOf(u),tier=E.tierOf(u);
-    return {username:u.username,elo:u.elo,ceiling:E.ceilingOf(u),tier,tierLabel:cfg.TIERS[tier].label,ranked:E.ceilingOf(u)>cfg.START_ELO,
+    return {username:u.username,email:u.email||null,provider:u.provider||null,elo:u.elo,ceiling:E.ceilingOf(u),tier,tierLabel:cfg.TIERS[tier].label,ranked:E.ceilingOf(u)>cfg.START_ELO,
       games:u.games,wins:u.wins,losses:u.losses,draws:u.draws,passes:Object.keys(u.passes||{}),daily:daily(u),
       active:g?{id:g.id,side:g.side,oppElo:g.oppNominal,moves:g.moves}:null};
   }
-  function publicConfig(){return {tiers:cfg.TIERS,order:cfg.TIER_ORDER,currency:cfg.CURRENCY,freeDaily:cfg.FREE_DAILY_GAMES,startElo:cfg.START_ELO,engineMaxElo:cfg.ENGINE_MAX_ELO,purchaseInfo:cfg.PURCHASE_INFO};}
+  function publicConfig(){return {tiers:cfg.TIERS,order:cfg.TIER_ORDER,currency:cfg.CURRENCY,freeDaily:cfg.FREE_DAILY_GAMES,startElo:cfg.START_ELO,engineMaxElo:cfg.ENGINE_MAX_ELO,purchaseInfo:cfg.PURCHASE_INFO,providers:Object.keys(cfg.OAUTH).filter(k=>cfg.OAUTH[k].id&&cfg.OAUTH[k].secret)};}
   function finalize(g,u,res,kind){
     const r=E.applyResult(u,res,g.oppEngine);
     g.status='done';g.res=res;g.kind=kind;g.end=nowMs();g.elo={before:r.before,after:r.after,delta:r.delta};
@@ -115,7 +115,7 @@ function createApp(over){
     const name=String(b.username||'').trim().toLowerCase(),pw=String(b.password||'').slice(0,128);
     if(rlFail.count('n'+name)>=8)throw new HttpError(429,'compte_verrouille_temporairement');
     const u=db.users[db.names[name]];
-    const ok=u?await A.verifyPassword(pw,u.pw):(await A.verifyPassword(pw,{salt:'00'.repeat(16),hash:'00'.repeat(64)}),false);
+    const ok=u&&u.pw?await A.verifyPassword(pw,u.pw):(await A.verifyPassword(pw,{salt:'00'.repeat(16),hash:'00'.repeat(64)}),false);
     if(!ok){rlFail.hit('n'+name);throw new HttpError(401,'identifiants_invalides');}
     rlFail.reset('n'+name);
     const tok=A.newSession(db,u.id);expireIdle(u);store.save();
@@ -238,6 +238,65 @@ function createApp(over){
       codesUnused:Object.values(db.codes).filter(c=>!c.usedBy).length,gamesActive:Object.values(db.games).filter(g=>g.status==='active').length}};
   };
 
+
+  /* ---------- connexion Google / Microsoft (OAuth 2.0 code + PKCE + state) ---------- */
+  const oStates=new Map();           // state -> {verifier,provider,exp}
+  const rlOauth=A.limiter(30,10*60*1000);
+  const b64u=b=>Buffer.from(b).toString('base64url');
+  function baseUrl(req){return cfg.PUBLIC_URL||((secureReq(req)?'https':'http')+'://'+req.headers.host);}
+  function provOf(req){
+    const m=/^\/api\/oauth\/(google|microsoft)\/(start|callback)$/.exec(new URL(req.url,'http://x').pathname);
+    const p=m&&cfg.OAUTH[m[1]];
+    if(!p||!p.id||!p.secret)throw new HttpError(404,'fournisseur_inactif');
+    return {name:m[1],p};
+  }
+  const oauthRoute=h=>async req=>{if(!rlOauth.hit(ip(req)))throw new HttpError(429,'trop_de_requetes');return h(req);};
+  function uniqueName(base){
+    let n=String(base||'joueur').replace(/[^A-Za-z0-9_.-]/g,'').slice(0,14);if(n.length<3)n='joueur';
+    for(let i=0;i<50;i++){const c=i?n+Math.floor(Math.random()*9000+1000):n;if(!db.names[c.toLowerCase()])return c;}
+    return 'joueur'+crypto.randomBytes(4).toString('hex');
+  }
+  for(const name of ['google','microsoft']){
+    routes['GET /api/oauth/'+name+'/start']=oauthRoute(async req=>{
+      const {p}=provOf(req);
+      for(const [k,v] of oStates)if(v.exp<nowMs())oStates.delete(k);
+      if(oStates.size>500)throw new HttpError(429,'trop_de_requetes');
+      const state=crypto.randomBytes(24).toString('hex'),verifier=crypto.randomBytes(32).toString('base64url');
+      oStates.set(state,{verifier,provider:name,exp:nowMs()+10*60*1000});
+      const q=new URLSearchParams({client_id:p.id,redirect_uri:baseUrl(req)+'/api/oauth/'+name+'/callback',response_type:'code',scope:'openid email profile',state,
+        code_challenge:b64u(crypto.createHash('sha256').update(verifier).digest()),code_challenge_method:'S256'});
+      if(name==='google')q.set('prompt','select_account');
+      return {redirect:p.auth+'?'+q,cookie:'vem_os='+state+'; HttpOnly; SameSite=Lax; Path=/api/oauth; Max-Age=600'+(secureReq(req)?'; Secure':'')};
+    });
+    routes['GET /api/oauth/'+name+'/callback']=oauthRoute(async req=>{
+      const {p}=provOf(req),q=new URL(req.url,'http://x').searchParams;
+      const state=String(q.get('state')||''),st=oStates.get(state);
+      oStates.delete(state);
+      const clr='vem_os=; HttpOnly; SameSite=Lax; Path=/api/oauth; Max-Age=0';
+      if(q.get('error'))return {redirect:'/#oauth_err=refuse',cookie:clr};
+      if(!st||st.provider!==name||st.exp<nowMs()||cookies(req).vem_os!==state||!q.get('code'))return {redirect:'/#oauth_err=etat_invalide',cookie:clr};
+      try{
+        const tr=await fetch(p.token,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Accept:'application/json'},signal:AbortSignal.timeout(8000),
+          body:new URLSearchParams({grant_type:'authorization_code',code:q.get('code'),redirect_uri:baseUrl(req)+'/api/oauth/'+name+'/callback',client_id:p.id,client_secret:p.secret,code_verifier:st.verifier})});
+        const t=await tr.json();if(!tr.ok||!t.access_token)throw new Error('token');
+        const ir=await fetch(p.info,{headers:{Authorization:'Bearer '+t.access_token},signal:AbortSignal.timeout(8000)});
+        const info=await ir.json();if(!ir.ok||!info.sub)throw new Error('info');
+        if(info.email_verified===false)return {redirect:'/#oauth_err=email_non_verifie',cookie:clr};
+        db.oauth=db.oauth||{};
+        const key=name+':'+info.sub;let uid=db.oauth[key],u=uid&&db.users[uid];
+        if(!u){
+          const email=typeof info.email==='string'?info.email.slice(0,120):null;
+          const uname=uniqueName(email?email.split('@')[0]:info.given_name||info.name);
+          uid=crypto.randomBytes(8).toString('hex');
+          u={id:uid,username:uname,pw:null,email,provider:name,created:nowMs(),elo:cfg.START_ELO,games:0,wins:0,losses:0,draws:0,winStreak:0,lossStreak:0,passes:{},daily:{day:nowDay(),used:0},activeGame:null,hist:[]};
+          db.users[uid]=u;db.names[uname.toLowerCase()]=uid;db.oauth[key]=uid;
+        }
+        const tok=A.newSession(db,uid);expireIdle(u);store.save();
+        return {redirect:'/#oauth=ok',cookie:[setCookie(req,tok,Math.floor(cfg.SESSION_MS/1000)),clr]};
+      }catch(e){return {redirect:'/#oauth_err=echec',cookie:clr};}
+    });
+  }
+
   /* ---------- statique ---------- */
   function buildHash(){
     const h=crypto.createHash('sha256');
@@ -286,6 +345,7 @@ function createApp(over){
         if(!h)throw new HttpError((Object.keys(routes).some(k=>k.endsWith(' '+url.pathname))?405:404),'introuvable');
         if(req.method==='POST')checkOrigin(req);
         const r=await h(req);
+        if(r.redirect){const hd={Location:r.redirect,'Cache-Control':'no-store'};if(r.cookie)hd['Set-Cookie']=r.cookie;res.writeHead(302,hd);return res.end();}
         return send(res,200,r.body,r.cookie?{'Set-Cookie':r.cookie}:null);
       }
       if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,{Allow:'GET, HEAD'});return res.end();}

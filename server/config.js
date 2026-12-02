@@ -20,6 +20,13 @@ module.exports={
   },
   TIER_ORDER:['simple','max','premium'],
   CURRENCY:'FCFA',
+  PUBLIC_URL:(env.PUBLIC_URL||'').replace(/\/+$/,''),   // ex. https://mon-site.onrender.com (sert d'URI de retour OAuth)
+  OAUTH:{                                      // connexion Google / Microsoft : actif seulement si l'identifiant est fourni
+    google:{id:env.GOOGLE_CLIENT_ID||'',secret:env.GOOGLE_CLIENT_SECRET||'',label:'Google',
+      auth:'https://accounts.google.com/o/oauth2/v2/auth',token:'https://oauth2.googleapis.com/token',info:'https://openidconnect.googleapis.com/v1/userinfo'},
+    microsoft:{id:env.MS_CLIENT_ID||'',secret:env.MS_CLIENT_SECRET||'',label:'Microsoft',
+      auth:'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',token:'https://login.microsoftonline.com/common/oauth2/v2.0/token',info:'https://graph.microsoft.com/oidc/userinfo'}
+  },
   PURCHASE_INFO:env.PURCHASE_INFO||'',        // texte affiché pour obtenir un code (ex. numéro WhatsApp du vendeur)
   START_ELO:400,
   ELO_FLOOR:400,

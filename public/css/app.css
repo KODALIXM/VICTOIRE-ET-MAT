@@ -299,3 +299,38 @@ body{overflow-x:hidden}
 @media (max-width:360px){.pscore #pr-score{font-size:38px}.clan .big{font-size:52px}.wm{letter-spacing:.08em}}
 @media (display-mode:standalone){body{padding-top:max(16px,env(safe-area-inset-top,0px))}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+/* ===== Tarifs 3D coulissants ===== */
+.pz{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;perspective:900px;perspective-origin:50% 40%;padding:18px calc(50% - 130px) 26px;margin:6px -16px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.pz::-webkit-scrollbar{display:none}
+.pz:focus-visible{outline:2px solid var(--gold);outline-offset:-4px;border-radius:12px}
+.pc{flex:0 0 260px;scroll-snap-align:center;position:relative;border-radius:22px;padding:1px;margin:0 -14px;background:linear-gradient(150deg,rgba(255,255,255,.28),rgba(255,255,255,.04) 40%,rgba(255,255,255,.12));box-shadow:0 22px 40px -18px rgba(0,0,0,.7),0 2px 0 rgba(255,255,255,.06) inset;will-change:transform,opacity;transition:box-shadow .3s}
+.pc-in{position:relative;border-radius:21px;padding:22px 20px 20px;background:linear-gradient(165deg,#223a62 0%,#16264a 60%,#101c36 100%);min-height:372px;display:flex;flex-direction:column;overflow:hidden}
+.pc-sh{position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:2;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.07) 48%,transparent 60%)}
+.pc-k{font:700 11px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.pc h3{font:800 21px var(--f-display);margin:8px 0 2px;color:var(--ivory)}
+.pc-p b{font:800 36px var(--f-display);color:var(--ivory)}.pc-p small{color:var(--ivory);opacity:.7;font-weight:700}
+.pc-e{display:inline-block;margin:6px 0 12px;padding:4px 10px;border-radius:99px;background:rgba(242,177,52,.14);color:var(--gold);font:700 12px var(--f-body)}
+.pc ul{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:9px;flex:1}
+.pc li{font-size:14px;padding-left:22px;position:relative;color:var(--ivory)}
+.pc li:before{content:"";position:absolute;left:2px;top:5px;width:8px;height:5px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+.pc-b{display:block;width:100%;min-height:46px;border-radius:12px;border:0;background:var(--gold);color:var(--gold-ink);font:800 14px var(--f-body);cursor:pointer;text-align:center;line-height:46px;padding:0}
+.pc-b.off{background:rgba(255,255,255,.08);color:var(--ivory);cursor:default}.pc-b.own{background:#5BC17C;color:#07210f;cursor:default}
+.pc-b:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pc-premium{background:linear-gradient(150deg,#ffe29a,#F2B134 35%,#8a5a00 75%,#f6d27a);box-shadow:0 26px 46px -16px rgba(242,177,52,.45),0 22px 40px -18px rgba(0,0,0,.7)}
+.pc-premium .pc-in{background:linear-gradient(165deg,#2c2a3e 0%,#1a1830 55%,#0f0e1f 100%)}
+.pc-max .pc-in{background:linear-gradient(165deg,#244b7a 0%,#173360 60%,#10244a 100%)}
+.pz-dots{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.pz-dots i{width:8px;height:8px;border-radius:99px;background:var(--navy-3);cursor:pointer;transition:width .25s,background .25s;position:relative}
+.pz-dots i:before{content:"";position:absolute;inset:-18px -4px}
+.pz-dots i.on{width:22px;background:var(--gold)}
+@media (prefers-reduced-motion:reduce){.pc{transition:none}.pz{scroll-behavior:auto}}
+/* ===== Connexion Google / Microsoft ===== */
+.oa{display:grid;gap:10px;margin-top:14px}
+.oab{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:12px;background:#fff;color:#1f1f1f;font:700 14px var(--f-body);text-decoration:none;border:1px solid #dadce0}
+.oab i{font-style:normal;font-weight:800;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:13px;background:#4285F4}
+.oab-microsoft i{background:#F25022}
+.oab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.oa-or{display:flex;align-items:center;gap:10px;color:var(--ivory);opacity:.65;font-size:12px}
+.oa-or:before,.oa-or:after{content:"";flex:1;height:1px;background:var(--navy-3)}
+.pc{font-family:var(--f-body)}.pc li,.pc-e,.pc-k,.pc-b{font-family:var(--f-body)}
+.pc-p small{font:700 14px var(--f-body);opacity:.7}
