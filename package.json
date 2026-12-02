@@ -1,0 +1,16 @@
+{
+  "name": "victoire-et-mat",
+  "version": "1.0.0",
+  "description": "VICTOIRE & MAT : jeu d'échecs avec coach, PWA installable, Pass et Elo vérifiés côté serveur.",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {"node": ">=18"},
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test tests/core.test.js tests/server.test.js",
+    "e2e": "node tests/e2e.js && node tests/e2e-update.js",
+    "strength": "node tests/strength.js",
+    "icons": "node scripts/make-icons.js",
+    "stamp": "node scripts/stamp.js"
+  }
+}

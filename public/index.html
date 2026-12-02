@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12203A">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Victoire&amp;Mat">
+<meta name="description" content="VICTOIRE &amp; MAT : jeu d'échecs avec coach stratégique, indice par flèche, barre de pression et progression Elo.">
+<title>VICTOIRE &amp; MAT</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<noscript><p style="padding:24px;color:#EDE6D3">VICTOIRE &amp; MAT a besoin de JavaScript pour fonctionner.</p></noscript>
+<div class="app">
+  <section id="s-logo" hidden>
+    <div class="logo-wrap">
+      <svg class="logo-svg" viewBox="0 0 200 190" role="img" aria-label="Logo VICTOIRE et MAT : un roi couronné">
+        <path class="lp" pathLength="1" d="M100 14V40M89 26H111"/>
+        <path class="lp" pathLength="1" style="animation-delay:.2s" d="M80 82L80 58L91 68L100 46L109 68L120 58L120 82Z"/>
+        <path class="lp" pathLength="1" style="animation-delay:.4s" d="M87 82C79 100 90 116 82 134H118C110 116 121 100 113 82"/>
+        <path class="lp" pathLength="1" style="animation-delay:.6s" d="M70 134H130V150H70ZM60 150H140V168H60Z"/>
+        <path class="lfill" d="M80 82L80 58L91 68L100 46L109 68L120 58L120 82Z"/>
+      </svg>
+      <h1 class="wm" style="margin:0"><span style="animation-delay:1.1s">VICTOIRE</span><span class="amp" style="animation-delay:1.4s">&amp;</span><span style="animation-delay:1.7s">MAT</span></h1>
+      <p class="tag-line">GAGNE. SINON, NULLE.</p>
+      <button class="btn" id="skip" type="button">Passer</button>
+    </div>
+  </section>
+
+  <section id="s-clan" hidden>
+    <div style="display:grid;gap:14px">
+      <div><h2>Choisis ton clan</h2><p class="muted">Le coach joue à tes côtés pour gagner ou, au pire, faire nulle.</p></div>
+      <div class="panel" id="resume-panel" hidden></div>
+      <div class="panel"><h4 style="margin-top:0">Type de partie</h4>
+        <div class="seg" id="kinds"><button type="button" data-k="ranked" aria-pressed="false">Classée · Elo</button><button type="button" data-k="practice" aria-pressed="true">Entraînement</button></div>
+        <p class="muted" id="kind-help" style="margin-top:8px;font-size:13px"></p>
+      </div>
+      <div class="clans">
+        <button class="clan w" id="pick-w" type="button"><span class="big" aria-hidden="true">&#9818;</span><b>BLANCS</b><small>Tu commences. Le coach te montre où jouer ton premier coup.</small></button>
+        <button class="clan k" id="pick-b" type="button"><span class="big" aria-hidden="true">&#9818;</span><b>NOIRS</b><small>L'adversaire ouvre. Le coach te dit où riposter.</small></button>
+      </div>
+      <div class="panel" id="opp-panel"><h4 style="margin-top:0">Adversaire</h4>
+        <div class="seg" id="modes"><button type="button" data-m="man" aria-pressed="true">Réel · je saisis ses coups</button><button type="button" data-m="cpu" aria-pressed="false">Ordinateur</button></div>
+        <p class="muted" id="mode-help" style="margin-top:8px;font-size:13px">Tu joues une vraie partie. Tu saisis chaque coup de l'adversaire sur l'échiquier et le coach te répond.</p>
+      </div>
+      <div class="panel" id="lvl-panel" hidden><h4 style="margin-top:0">Niveau de l'ordinateur</h4>
+        <div class="seg" id="levels"><button type="button" data-l="0" aria-pressed="false">Facile</button><button type="button" data-l="1" aria-pressed="true">Moyen</button><button type="button" data-l="2" aria-pressed="false">Fort</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-game" hidden>
+    <div style="display:grid;gap:12px">
+      <div class="press" id="press" role="meter" aria-label="Pression de domination" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="prow"><b>PRESSION</b><span id="p-txt"></span></div>
+        <div class="pbar"><i id="p-fill"></i><u></u></div>
+        <div class="prow small"><span>Toi</span><span id="p-ctl"></span><span>Adversaire</span></div>
+      </div>
+      <div class="gtop"><span id="g-side" class="chip"></span><span id="g-status" class="status" role="status"></span></div>
+      <div class="board-wrap"><div id="board" class="board"></div></div>
+      <div class="actions">
+        <button class="btn pri" id="b-redo" type="button">&#8634; Rejouer</button>
+        <button class="btn" id="b-fix" type="button" hidden>Corriger l'adversaire</button>
+        <button class="btn" id="b-hint" type="button"></button>
+        <button class="btn" id="b-new" type="button">Nouvelle partie</button>
+      </div>
+      <div id="coach" class="panel"></div>
+      <div id="fiche" class="panel"></div>
+    </div>
+  </section>
+
+  <section id="s-hist" hidden>
+    <div style="display:grid;gap:14px">
+      <h2>Historique</h2>
+      <div class="seg" id="hsrc"><button type="button" data-h="ranked" aria-pressed="true">Classées</button><button type="button" data-h="practice" aria-pressed="false">Entraînement</button></div>
+      <section class="prog" id="prog" aria-label="Progression">
+        <div class="prog-top">
+          <div><div class="plabel" id="pr-label">ELO</div><div class="pscore"><span id="pr-score">400</span><span class="pdelta flat" id="pr-delta" hidden></span></div></div>
+          <span class="chip gold" id="pr-rank">Apprenti</span>
+        </div>
+        <div><div class="rbar"><i id="pr-rbar"></i></div><div class="rnext muted" id="pr-next"></div></div>
+        <div class="seg" id="pr-seg"><button type="button" data-p="score" aria-pressed="true">Score</button><button type="button" data-p="acc" aria-pressed="false">Précision</button></div>
+        <div class="chart" id="pr-chart"></div>
+        <p class="muted pcap" id="pr-cap" aria-live="polite"></p>
+        <div class="kpis"><div><span class="muted">Victoires</span><b id="k-win">–</b></div><div><span class="muted">Série</span><b id="k-str">–</b></div><div><span class="muted">Précision</span><b id="k-acc">–</b></div></div>
+        <p class="muted" id="pr-note" style="font-size:13px"></p>
+      </section>
+      <div class="panel pv"><span class="muted">Revoir les animations</span><div class="seg" id="pv-seg"><button type="button" data-r="win">Victoire</button><button type="button" data-r="loss">Défaite</button><button type="button" data-r="draw">Nulle</button></div></div>
+      <div id="h-stats" class="stats"></div>
+      <div id="h-list" class="hlist"></div>
+    </div>
+  </section>
+
+  <section id="s-acc" hidden>
+    <div style="display:grid;gap:14px" id="acc-root"></div>
+  </section>
+
+  <section id="s-set" hidden>
+    <div style="display:grid;gap:14px">
+      <h2>Réglages</h2>
+      <div class="panel" id="inst-panel">
+        <h4 style="margin-top:0">Installer l'application</h4>
+        <p class="muted" id="inst-state" style="font-size:13px"></p>
+        <div class="actions"><button class="btn pri" id="b-install" type="button" hidden>Installer VICTOIRE &amp; MAT</button></div>
+        <div id="inst-help"></div>
+      </div>
+      <div class="panel">
+        <h4 style="margin-top:0">Mises à jour et hors-ligne</h4>
+        <p class="muted" id="upd-state" style="font-size:13px"></p>
+        <div class="actions"><button class="btn" id="b-update" type="button">Rechercher une mise à jour</button></div>
+      </div>
+      <div class="panel">
+        <h4 style="margin-top:0">Données de cet appareil</h4>
+        <p class="muted" style="font-size:13px">Seul l'historique d'entraînement est stocké ici. Elo, Pass et parties gratuites sont gérés par le serveur.</p>
+        <div class="actions"><button class="btn" id="b-wipe" type="button">Effacer l'historique d'entraînement</button></div>
+      </div>
+      <div class="panel"><h4 style="margin-top:0">À propos</h4><p class="muted" style="font-size:13px" id="about"></p></div>
+    </div>
+  </section>
+</div>
+
+<nav class="nav" id="nav" hidden aria-label="Navigation">
+  <button type="button" id="t-play">Jouer</button>
+  <button type="button" id="t-hist">Historique</button>
+  <button type="button" id="t-acc">Compte</button>
+  <button type="button" id="t-set">Réglages</button>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div id="upd-bar" class="updbar" hidden><span>Nouvelle version disponible.</span><button type="button" class="btn pri" id="b-upd-now">Mettre à jour</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="kingp" d="M46 4H54V12H62V20H54V28H46V20H38V12H46Z M50 30C34 30 26 42 30 54C32 60 38 64 42 66L38 100H62L58 66C62 64 68 60 70 54C74 42 66 30 50 30Z M32 100H68L72 108H28Z M24 108H76L80 122H20Z"/><clipPath id="kclip"><use href="#kingp"/></clipPath></defs></svg>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true"><canvas class="fxc" id="fx" aria-hidden="true"></canvas><div class="box" id="ov-box"></div></div>
+<script src="js/chess-core.js"></script>
+<script src="js/engine-client.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

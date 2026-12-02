@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "VICTOIRE & MAT",
+  "short_name": "Victoire&Mat",
+  "description": "Jeu d'échecs avec coach stratégique, flèche d'indice, barre de pression et progression Elo.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12203A",
+  "theme_color": "#12203A",
+  "categories": ["games", "education"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Nouvelle partie", "url": "./?source=shortcut", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

@@ -1,0 +1,4 @@
+data/
+node_modules/
+*.tmp
+docs-e2e-*.png

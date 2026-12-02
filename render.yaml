@@ -1,0 +1,23 @@
+# Déploiement Render (Blueprint). Le plan "free" n'a PAS de disque persistant : comptes/Elo/Pass seraient perdus à chaque redémarrage.
+# Pour un vrai usage, passer en plan payant "starter" et décommenter le disque.
+services:
+  - type: web
+    name: victoire-et-mat
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATA_DIR
+        value: /data
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: PURCHASE_INFO
+        value: "Pour obtenir un code, contactez l'administrateur."
+    # disk:
+    #   name: vem-data
+    #   mountPath: /data
+    #   sizeGB: 1
