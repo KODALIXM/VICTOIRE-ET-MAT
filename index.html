@@ -1627,7 +1627,7 @@ function cardHTML(c,k){
   const d=new Date(r.ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
   return '<div class="hcard" style="--i:'+k+'"><div class="mb" id="mb-'+k+'" role="img" aria-label="Rejeu animé de la partie"></div><div class="hinfo">'
     +'<div class="row">'+badge+'<span class="chip">'+(r.side==='w'?'Blancs':'Noirs')+'</span>'+dchip(r)+'</div>'
-    +'<div><b>'+why+'</b></div><small>'+(r.man?'Adversaire réel':LEVELS[r.level])+' · '+Math.ceil(n/2)+' coups · '+d+'</small>'
+    +'<div><b>'+why+'</b></div><small>'+(r.oe?'Test Elo '+r.oe:(r.man?'Adversaire réel':LEVELS[r.level]))+' · '+Math.ceil(n/2)+' coups · '+d+'</small>'
     +'<small>Dernier coup : '+(r.txt[r.txt.length-1]||'—')+'</small>'
     +'<div><button type="button" class="btn" data-del="'+r.id+'" style="min-height:36px;padding:6px 10px;font-size:12px">Retirer</button></div></div></div>';
 }
