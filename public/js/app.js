@@ -1013,9 +1013,9 @@ const CFG_DEFAULT={tiers:{none:{label:'Gratuit',min:400,max:400,price:0},simple:
 function cfgNow(){return CFG||CFG_DEFAULT;}
 
 const PERKS={none:['5 parties classées par jour','Entraînement illimité hors-ligne','Coach stratégique'],
-  simple:['Parties illimitées','Progression Elo 400 → 1 000','Historique et courbe Elo'],
-  max:['Parties illimitées','Progression Elo Elo 1\u00a0000 → 2\u00a0000','Adversaires plus forts'],
-  premium:['Parties illimitées','Progression Elo Elo 2\u00a0000 → 3\u00a0600','Niveau expert, rang Légende']};
+  simple:['Parties illimitées','Progression Elo 400 → 1\u00a0000','Historique et courbe Elo'],
+  max:['Parties illimitées','Progression Elo 1\u00a0000 → 2\u00a0000','Adversaires plus forts'],
+  premium:['Parties illimitées','Progression Elo 2\u00a0000 → 3\u00a0600','Niveau expert, rang Légende']};
 function pricingHTML(owned){
   const c=cfgNow(),ids=['none'].concat(c.order);
   let h='<h4 style="margin:6px 0 0">Tarifs</h4><div class="pz" id="pz" tabindex="0" aria-label="Choisis ton Pass : fais glisser les cartes">';
