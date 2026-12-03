@@ -38,3 +38,11 @@ Non fait / limites connues :
 - « Habitudes de déplacement » et « style de jeu » : non mesurés. Le coup « Coup faible » en direct vient encore de l'ancien moteur.
 - L'objectif « 4,5 points sur 5 » et « 99 % de concordance » sont des cibles de référence, non atteintes ni mesurées avec le vrai Stockfish.
 - Pas de déploiement : rien n'a été publié, `main` n'est pas touchée.
+
+### Tests (3 décembre 2026, navigateur Chromium)
+- Règles : perft exact sur 5 positions de référence (20/400/8 902/197 281 ; Kiwipete 48/2 039/97 862 ; positions 3, 4, 5), FEN conforme, roques, prise en passant, promotions, pat, mat.
+- Ouvertures : 17 lignes, 220 demi-coups tous légaux, transposition, choix selon Elo, variété, refus si le moteur juge le coup trop faible.
+- Couche moteur avec un FAUX moteur UCI (pas le vrai Stockfish) : démarrage, MultiPV, synchronisation FEN, 20 demandes simultanées → 1 réponse, annulation/reprise, coup illégal rejeté, moteur muet → aucun résultat inventé, repli annoncé.
+- Cinq parties complètes (2 compétition, 3 apprentissage), 525 coups tous légaux, quota de 5 parties respecté ; analyse, annulation, reprise, statistiques 5/10/25/50, profil. Les chiffres de ces analyses viennent du faux moteur.
+- Android émulé (Pixel 5, CPU ralenti 4x) : chargement 166 ms, aucun défilement horizontal, cibles tactiles ≥ 44 px, pause et reprise en arrière-plan. Ce n'est pas un vrai téléphone.
+- Non-régression : coup joué, saisie adverse, fiche, indice, Rejouer, barre de pression, plan de victoire, écran Tarifs.
