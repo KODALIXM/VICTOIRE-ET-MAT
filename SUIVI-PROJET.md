@@ -15,3 +15,26 @@ Fait :
 - Contrôle serveur du quota si la protection locale ne suffit pas.
 - Préciser la durée des Pass (mois, année, achat unique) : non définie à ce stade.
 - PWA Android installable, tests complets, audit final.
+
+## 3 décembre 2026 — HIBOU STOCKFISH (branche `tarifs-elo`)
+
+Moteur : Stockfish 19.0.1, build `lite-single` (WebAssembly, réseau NNUE intégré au build), chargé depuis jsDelivr dans un Web Worker.
+Licence : moteur GPL v3. Il n'est pas copié dans le dépôt (chargé du CDN). Si tu distribues l'application avec les fichiers du moteur, tu dois fournir le code source de Stockfish (https://github.com/official-stockfish/Stockfish) et indiquer la licence.
+
+Fait et testé (voir « Tests ») :
+- Couche moteur réécrite : une seule analyse à la fois, la plus récente annule l'ancienne, arrêt et reprise, délai maximal, aucun résultat périmé, coup refusé s'il est illégal, MultiPV (variantes), `ucinewgame`, Hash adapté à l'appareil.
+- Aucun résultat fictif : si Stockfish ne répond pas, le coach bascule sur l'ancien moteur intégré et l'annonce clairement (« moteur de secours »). L'analyse de partie, elle, refuse de tourner sans Stockfish.
+- Règles : correction de la génération des promotions (cavalier, fou, tour manquaient). Perft exact sur 5 positions de référence.
+- Panneau HIBOU STOCKFISH : messages issus du score et des variantes du moteur, évaluation, variantes principales, « Revoir la position », « Afficher les variantes », « Pourquoi ce coup ? ».
+- Répertoire de 17 ouvertures (7 blancs, 10 noirs), transpositions gérées, choix selon la couleur, le coup adverse, l'Elo estimé et la variété. Un coup du livre n'est retenu que si Stockfish le juge à moins de 0,4 pion du meilleur.
+- Trois modes : Apprentissage (coach détaillé), Compétition (adversaire Stockfish, coaching en direct désactivé), Analyse (rapport depuis l'Historique).
+- Rapport de partie par Stockfish : méthode documentée (chances de gain, précision, concordance) ; statistiques cumulées 5/10/25/50 ; profil du joueur (ouvertures, phase fragile, finales, défense, conversion).
+- Android : Hash/temps adaptés, pause du calcul en arrière-plan et reprise au retour.
+
+Non fait / limites connues :
+- Le vrai Stockfish n'a pas pu être exécuté ici (le CDN est bloqué dans l'environnement de travail). Le chargement réel (2 méthodes) et la force effective sont à vérifier sur un appareil connecté.
+- Aucune force Elo certifiée n'est affichée : 2 400 pour le niveau « Stockfish » est un repère interne du calcul Elo.
+- Pas d'exercices interactifs ; seulement « À revoir » (position avant l'erreur, meilleur coup surligné).
+- « Habitudes de déplacement » et « style de jeu » : non mesurés. Le coup « Coup faible » en direct vient encore de l'ancien moteur.
+- L'objectif « 4,5 points sur 5 » et « 99 % de concordance » sont des cibles de référence, non atteintes ni mesurées avec le vrai Stockfish.
+- Pas de déploiement : rien n'a été publié, `main` n'est pas touchée.

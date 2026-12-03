@@ -1333,7 +1333,8 @@ async function coachThink(){
 }
 async function refine(co){
   const g=G,s=g.s,key=posKey(s);
-  let r=await sfAnalyze(s,sfConfig().deep,{multipv:3});
+  const inBook=!!bookPick(s,curElo(),loadH());   // position du répertoire : plus de variantes pour juger le coup du livre
+  let r=await sfAnalyze(s,sfConfig().deep,{multipv:inBook?6:3});
   if(r===CANCEL||g!==G||posKey(g.s)!==key||g.over)return;
   if(!r)r=e2think(s,3800,28,g.hh.slice(0,-1));
   if(!r){co.deep=true;render();return;}
@@ -1726,7 +1727,7 @@ function cardHTML(c,k){
     +'<div class="row">'+badge+'<span class="chip">'+(r.side==='w'?'Blancs':'Noirs')+'</span>'+dchip(r)+'</div>'
     +'<div><b>'+why+'</b></div><small>'+(r.man?'Adversaire réel':LEVELS[r.level])+' · '+Math.ceil(n/2)+' coups · '+d+'</small>'
     +'<small>Dernier coup : '+(r.txt[r.txt.length-1]||'—')+'</small>'
-    +'<div class="row"><button type="button" class="btn pri" data-an="'+r.id+'" style="min-height:36px;padding:6px 10px;font-size:12px">'+(r.rep?'Rapport':'Analyser')+'</button><button type="button" class="btn" data-del="'+r.id+'" style="min-height:36px;padding:6px 10px;font-size:12px">Retirer</button></div></div></div>';
+    +'<div class="row"><button type="button" class="btn pri" data-an="'+r.id+'" style="min-height:44px;padding:6px 12px;font-size:13px">'+(r.rep?'Rapport':'Analyser')+'</button><button type="button" class="btn" data-del="'+r.id+'" style="min-height:36px;padding:6px 10px;font-size:12px">Retirer</button></div></div></div>';
 }
 function tick(){
   HC.forEach((c,k)=>{c.i++;if(c.i>=c.st.length+3)c.i=0;paintMini(k,Math.min(c.i,c.st.length-1));});
@@ -1806,6 +1807,14 @@ $('#h-list').addEventListener('click',e=>{
   const del=e.target.closest('[data-del]');
   if(del){saveH(loadH().filter(r=>String(r.id)!==del.dataset.del));renderHist();return;}
   if(e.target.closest('#h-go'))show(G?'game':'clan');
+});
+/* Interruptions (Android : appel, changement d'appli, écran verrouillé) : le calcul est mis en pause
+   pour ne pas vider la batterie, puis le coach reprend sur la position actuelle au retour. */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){sfStop();if(G&&!G.over)G.busy=false;if(ANA.busy)ANA.cancel=true;return;}   // calcul annulé : on le relance au retour
+  const g=G;
+  if(g&&!g.over&&!g.noCoach&&!g.busy&&g.s.turn===g.user&&(!g.coach||!g.coach.deep))coachThink();
+  else if(g&&!g.over&&!g.manual&&g.s.turn!==g.user&&!g.busy)oppTurn();
 });
 show('logo');
 logoTimer=setTimeout(endLogo,4300);
