@@ -1,0 +1,45 @@
+# APK Android gratuit, construit sur GitHub (aucun compte Google Play requis).
+# Résultat : onglet Actions → ce workflow → « Artifacts » → victoire-et-mat-apk.
+name: Construire l'APK Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [tarifs-elo]
+    paths: ['index.html', 'icons/**', 'sw.js', 'manifest.webmanifest', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Télécharger Stockfish 19.0.1 (npm)
+        run: |
+          set -e
+          mkdir -p /tmp/sf && cd /tmp/sf
+          npm pack stockfish@19.0.1
+          tar xzf stockfish-19.0.1.tgz
+          cp package/bin/stockfish-19-lite-single.js package/bin/stockfish-19-lite-single.wasm "$GITHUB_WORKSPACE/engine/"
+      - name: Préparer l'application
+        run: |
+          mkdir -p www
+          cp -r index.html manifest.webmanifest icons engine www/
+          npm init -y >/dev/null
+          npm install @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2
+          npx cap init "VICTOIRE & MAT" com.victoiremat.app --web-dir www
+          npx cap add android
+          npx cap sync android
+      - name: Construire l'APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: victoire-et-mat-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

@@ -81,3 +81,8 @@ Note du 4 décembre 2026 (documentation officielle du paquet) : le `.js` attend 
 - **Publication gratuite** : workflow `.github/workflows/pages.yml` (GitHub Pages). Il télécharge Stockfish 19.0.1 depuis npm pendant la publication et le place dans `engine/` : le moteur est alors sur ton propre site, la méthode documentée.
 - **À faire une fois par toi** (je n'ai pas le droit de régler Pages depuis ici) : Settings → Pages → Source « GitHub Actions » ; Settings → Environments → github-pages → Deployment branches → ajouter `tarifs-elo` ; puis Actions → « Publier le site » → Run workflow.
 - Non vérifié : le workflow n'a pas encore tourné ; le vrai Stockfish n'a jamais été exécuté par moi ; l'installation sur un vrai téléphone n'est pas testée. `main` n'est pas touchée.
+
+## 4 décembre 2026 — APK Android gratuit (branche `tarifs-elo`)
+
+- Workflow `.github/workflows/android.yml` : Capacitor 6.1.2 + Gradle sur GitHub Actions, avec Stockfish téléchargé depuis npm. Produit `app-debug.apk` (artefact « victoire-et-mat-apk »). Gratuit, sans compte Google Play.
+- Non vérifié : le workflow n'a jamais tourné, l'APK n'a jamais été installé. Icône Android par défaut de Capacitor (les icônes du site ne sont pas encore reprises). APK de test (debug) : pas publiable tel quel sur le Play Store.
