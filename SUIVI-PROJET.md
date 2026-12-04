@@ -90,3 +90,7 @@ Note du 4 décembre 2026 (documentation officielle du paquet) : le `.js` attend 
 ## 4 décembre 2026 — Logo officiel
 - Logo fourni par Dominique (roi doré sur fond #12203A) : source `icons/logo-source.jpg`, script `tools/make_icons.py` (icônes du site/PWA et icônes Android générées à la construction de l'APK). APK téléchargeable : Release `apk-latest`.
 - Non fait : l'écran d'accueil animé de l'application n'utilise pas encore ce logo.
+
+## 4 décembre 2026 — Tarifs en carrousel 3D
+- Écran Tarifs : les 4 Pass sont sur un cylindre 3D qu'on fait tourner au doigt, à la souris, aux flèches ou aux points ; il s'arrête sur le Pass conseillé à l'entrée. Test navigateur : 7 / 7 (4 cartes, bouton, glisser, 4 Pass atteignables, prix, aucun défilement horizontal, aucune erreur).
+- Musique : aucune musique ni aucun son dans cette version (recherche dans le code : aucun Audio ni AudioContext). Rien à retirer ; si une musique est entendue, elle vient d'une autre version.

@@ -307,6 +307,22 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
 .sticks{position:relative;height:16px;margin-top:4px}
 .sticks span{position:absolute;top:0;font-size:11px;color:var(--ivory-dim);font-variant-numeric:tabular-nums}
 .pcard{background:var(--navy-2);border:1px solid var(--navy-3);border-radius:14px;padding:14px;display:grid;gap:10px;min-width:0}
+/* Carrousel 3D : les quatre Pass sont posés sur un cylindre qu'on fait tourner au doigt, au clic ou au clavier. */
+.car{--w:min(80vw,310px);--r:calc(var(--w) / 2 + 26px);perspective:1100px;overflow:hidden;padding:10px 0 14px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:14px}
+.car:active{cursor:grabbing}
+.car:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#ps-list{display:grid;width:var(--w);margin:0 auto;transform-style:preserve-3d;transform:translateZ(calc(-1 * var(--r))) rotateY(var(--a,0deg));transition:transform .8s cubic-bezier(.2,.9,.25,1)}
+#ps-list.drag{transition:none}
+#ps-list .pcard{grid-area:1/1;transform:rotateY(calc(var(--i) * 90deg)) translateZ(var(--r));backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(160deg,var(--navy-2),var(--navy));opacity:.35;pointer-events:none;transition:opacity .5s,box-shadow .5s;align-content:start}
+#ps-list .pcard.front{opacity:1;pointer-events:auto;box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(212,175,90,.25)}
+.cnav{display:flex;align-items:center;justify-content:center;gap:10px}
+.cnav .btn{min-width:48px;font-size:22px;line-height:1;padding:8px 14px}
+.dots{display:flex;gap:2px}
+.dots button{width:44px;height:44px;background:none;border:0;cursor:pointer;display:grid;place-items:center;padding:0}
+.dots button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--navy-3);transition:transform .3s,background .3s}
+.dots button[aria-current="true"]::before{background:var(--gold);transform:scale(1.4)}
+.dots button:focus-visible{outline:2px solid var(--gold);outline-offset:-6px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){#ps-list,#ps-list .pcard,.dots button::before{transition:none!important}}
 .pcard.on{border-color:var(--gold)}
 .ptop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .pn{font-family:var(--f-display);letter-spacing:.06em;font-size:18px}
@@ -424,7 +440,11 @@ ol.alts{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}
     <div style="display:grid;gap:14px">
       <div><h2>Tarifs</h2><p class="muted">Ton Pass fixe la zone d'Elo où tes points comptent. Aucun compte à créer.</p></div>
       <div class="panel" id="ps-me"></div>
-      <div id="ps-list" style="display:grid;gap:12px"></div>
+      <div class="car" id="ps-car" tabindex="0" role="group" aria-roledescription="carrousel" aria-label="Les quatre Pass. Glisse pour les faire tourner.">
+        <div id="ps-list"></div>
+      </div>
+      <p class="muted" id="car-lab" aria-live="polite" style="text-align:center;font-size:13px;margin:0"></p>
+      <div class="cnav"><button type="button" class="btn" id="car-prev" aria-label="Pass précédent">&#8249;</button><div class="dots" id="car-dots"></div><button type="button" class="btn" id="car-next" aria-label="Pass suivant">&#8250;</button></div>
       <div class="panel sim">
         <h4 style="margin-top:0">Teste le modèle Elo</h4>
         <label for="sm-r" class="muted" style="font-size:13px">Elo de l'adversaire : <b id="sm-o" style="color:var(--ivory)"></b></label>
@@ -1287,6 +1307,7 @@ function saveH(a){mem=a;try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e
 const chip=(t,k)=>'<span class="chip'+(k?' gold':'')+'">'+t+'</span>';
 const tagHTML=tags=>tags.slice(0,4).map(t=>chip(t,KEYT.includes(t))).join('');
 
+var CARFLAG=false;
 function show(name){
   for(const id of SCREENS)$('#s-'+id).hidden=id!==name;
   $('#nav').hidden=name==='logo';
@@ -1294,7 +1315,8 @@ function show(name){
   $('#t-hist').setAttribute('aria-current',name==='hist'?'page':'false');
   $('#t-pass').setAttribute('aria-current',name==='pass'?'page':'false');
   if(name==='hist')renderHist();else stopHist();
-  if(name==='pass')renderPass();
+  if(name==='pass'){if(!CARFLAG)CAR.first=true;CARFLAG=true;renderPass();}
+  else CARFLAG=false;
   if(name==='clan'){sfInit();setTimeout(engPanel,50);}   // préchargement du moteur dès l'écran de choix
   if(name==='game')render();
   window.scrollTo(0,0);
@@ -2347,6 +2369,63 @@ function passCard(p,cur,rec){
     +'<div class="pbadges">'+(on?chip('Actif',true):'')+(p.id===rec.id?chip('Conseillé pour toi'):'')+'</div></div>'
     +'<ul>'+p.feats.map(f=>'<li>'+f+'</li>').join('')+'</ul>'+btn+'</article>';
 }
+const CAR={a:0,first:true,idx:0,N:PASSES.length};
+function carApply(){
+  const st=$('#ps-list');if(!st)return;
+  st.style.setProperty('--a',CAR.a+'deg');
+  const n=CAR.N,idx=((Math.round(-CAR.a/90)%n)+n)%n;CAR.idx=idx;
+  [...st.children].forEach((c,i)=>{const f=i===idx;c.classList.toggle('front',f);c.toggleAttribute('inert',!f);c.setAttribute('aria-hidden',f?'false':'true');});
+  [...$('#car-dots').children].forEach((b,i)=>b.setAttribute('aria-current',i===idx?'true':'false'));
+  $('#car-lab').textContent=PASSES[idx].name+' · '+(PASSES[idx].price?fmt(PASSES[idx].price)+' FCFA':'gratuit')+' ('+(idx+1)+' sur '+n+')';
+}
+function carTo(a,slow){
+  const st=$('#ps-list');st.classList.remove('drag');
+  st.style.transitionDuration=slow?'1.3s':'';
+  CAR.a=a;carApply();
+}
+function carRender(cur,rec){
+  const st=$('#ps-list');
+  st.innerHTML=PASSES.map((p,i)=>passCard(p,cur,rec).replace('<article class="pcard','<article style="--i:'+i+'" class="pcard')).join('');
+  $('#car-dots').innerHTML=PASSES.map((p,i)=>'<button type="button" data-i="'+i+'" aria-label="'+p.name+'"></button>').join('');
+  if(CAR.first){                       // entrée sur l'écran : le cylindre fait un tour et s'arrête sur le Pass conseillé
+    CAR.first=false;
+    const k=PASSES.findIndex(p=>p.id===rec.id),to=-(k<0?0:k)*90;
+    if(reduce){CAR.a=to;carApply();return;}
+    st.classList.add('drag');CAR.a=to+360;carApply();
+    void st.offsetWidth;
+    requestAnimationFrame(()=>carTo(to,true));
+  }else carApply();
+}
+(function carInit(){
+  const car=$('#ps-car'),st=$('#ps-list');let d=null,sup=false;
+  car.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    d={x:e.clientX,a:CAR.a,lx:e.clientX,lt:performance.now(),v:0,moved:false,id:e.pointerId};
+  });
+  car.addEventListener('pointermove',e=>{
+    if(!d)return;const dx=e.clientX-d.x;
+    if(!d.moved){if(Math.abs(dx)<8)return;d.moved=true;try{car.setPointerCapture(d.id);}catch(_){}st.classList.add('drag');}
+    const t=performance.now();d.v=(e.clientX-d.lx)/Math.max(1,t-d.lt);d.lx=e.clientX;d.lt=t;
+    CAR.a=d.a+dx*0.45;st.style.setProperty('--a',CAR.a+'deg');
+  });
+  const end=()=>{
+    if(d&&d.moved){sup=true;setTimeout(()=>{sup=false;},0);carTo(Math.round((CAR.a+d.v*140)/90)*90);}
+    d=null;
+  };
+  car.addEventListener('pointerup',end);car.addEventListener('pointercancel',end);
+  car.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault();}},true);
+  car.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){e.preventDefault();carTo(Math.round(CAR.a/90)*90-90);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();carTo(Math.round(CAR.a/90)*90+90);}
+  });
+  $('#car-next').addEventListener('click',()=>carTo(Math.round(CAR.a/90)*90-90));
+  $('#car-prev').addEventListener('click',()=>carTo(Math.round(CAR.a/90)*90+90));
+  $('#car-dots').addEventListener('click',e=>{
+    const b=e.target.closest('[data-i]');if(!b)return;
+    const i=+b.dataset.i,n=CAR.N;let diff=i-CAR.idx;if(diff>n/2)diff-=n;if(diff<-n/2)diff+=n;
+    carTo(Math.round(CAR.a/90)*90-diff*90);
+  });
+})();
 function renderPass(){
   const a=loadH(),ser=ratingSeries(a);
   PS.n=a.length;PS.elo=ser[ser.length-1].r;
@@ -2357,7 +2436,7 @@ function renderPass(){
     +'<p class="muted" style="font-size:13px;margin-top:10px">'+(full
       ?'Plafond du '+cur.name+' atteint : tes gains sont bloqués à '+fmt(cur.max)+'. Le '+rec.name+' ouvre la zone '+zone(rec)+'.'
       :'Pass conseillé pour ton Elo : '+rec.name+' (zone '+zone(rec)+').')+'</p>';
-  $('#ps-list').innerHTML=PASSES.map(p=>passCard(p,cur,rec)).join('');
+  carRender(cur,rec);
   $('#sm-r').value=Math.min(ELO_MAX,Math.max(ELO_MIN,Math.round(PS.elo/50)*50));
   simUpdate();
 }
