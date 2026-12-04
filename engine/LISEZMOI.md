@@ -1,7 +1,7 @@
 # Dossier engine/ : Stockfish hors ligne (recommandé)
 
 VICTOIRE & MAT cherche d'abord Stockfish ici, puis sur jsDelivr, puis sur unpkg.
-Avec les fichiers ici, le moteur démarre vite et fonctionne sans Internet.
+Avec les fichiers ici, le moteur démarre vite et fonctionne sans Internet. C'est la méthode documentée par le paquet (le .wasm doit être à côté du .js, sur le même site) ; les CDN ne sont qu'un secours non garanti.
 
 Fichiers à copier (paquet npm `stockfish@19.0.1`, dossier `bin`) :
 - `stockfish-19-lite-single.js`

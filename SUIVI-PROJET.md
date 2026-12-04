@@ -18,7 +18,7 @@ Fait :
 
 ## 3 décembre 2026 — HIBOU STOCKFISH (branche `tarifs-elo`)
 
-Moteur : Stockfish 19.0.1, build `lite-single` (WebAssembly, réseau NNUE intégré au build), chargé depuis jsDelivr dans un Web Worker.
+Moteur : Stockfish 19.0.1, build `lite-single` (WebAssembly, petit réseau de neurones « lite » ; son intégration au fichier n'est pas confirmée par la documentation), chargé dans un Web Worker.
 Licence : moteur GPL v3. Il n'est pas copié dans le dépôt (chargé du CDN). Si tu distribues l'application avec les fichiers du moteur, tu dois fournir le code source de Stockfish (https://github.com/official-stockfish/Stockfish) et indiquer la licence.
 
 Fait et testé (voir « Tests ») :
@@ -63,3 +63,5 @@ Reste à faire :
 - **Exécuter le vrai Stockfish** : impossible dans l'environnement de travail (réseau bloqué). À vérifier avec « Tester Stockfish » sur un appareil connecté.
 - L'objectif 4,5 / 5 et 99 % de concordance ne peuvent être mesurés qu'avec le vrai moteur sur appareil.
 - Le coup faible vient du faux moteur dans mes tests, jamais d'un vrai Stockfish.
+
+Note du 4 décembre 2026 (documentation officielle du paquet) : le `.js` attend son `.wasm` **à côté de lui**, le Worker se crée sur un fichier du même site (`new Worker("stockfish-19-lite-single.js")`), aucun en-tête spécial n'est requis pour le build mono-thread, et le chargement depuis un CDN d'un autre site n'est **pas documenté**. La méthode fiable est donc le dossier `engine/` sur ton propre site ; les deux CDN restent un secours non garanti.
