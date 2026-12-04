@@ -1,0 +1,14 @@
+# Publication gratuite sur Render (site statique). Stockfish est téléchargé depuis npm à la construction.
+services:
+  - type: web
+    runtime: static
+    name: victoire-et-mat
+    branch: tarifs-elo
+    buildCommand: |
+      mkdir -p /tmp/sf && cd /tmp/sf && npm pack stockfish@19.0.1 && tar xzf stockfish-19.0.1.tgz
+      cp /tmp/sf/package/bin/stockfish-19-lite-single.js /tmp/sf/package/bin/stockfish-19-lite-single.wasm "$RENDER_SRC_ROOT/engine/"
+    staticPublishPath: .
+    headers:
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
