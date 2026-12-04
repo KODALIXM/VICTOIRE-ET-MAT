@@ -65,3 +65,12 @@ Reste à faire :
 - Le coup faible vient du faux moteur dans mes tests, jamais d'un vrai Stockfish.
 
 Note du 4 décembre 2026 (documentation officielle du paquet) : le `.js` attend son `.wasm` **à côté de lui**, le Worker se crée sur un fichier du même site (`new Worker("stockfish-19-lite-single.js")`), aucun en-tête spécial n'est requis pour le build mono-thread, et le chargement depuis un CDN d'un autre site n'est **pas documenté**. La méthode fiable est donc le dossier `engine/` sur ton propre site ; les deux CDN restent un secours non garanti.
+
+## 4 décembre 2026 — Coach Stockfish limité par Pass (branche `tarifs-elo`)
+
+- Gratuit : meilleur coup, flèche, évaluation, 1 variante, calcul court.
+- Pass Simple : 3 variantes, « Pourquoi ce coup ? », rapport de partie, 3 exercices, stats 5/10 parties, mode Compétition.
+- Pass Max : calcul plus profond, 10 exercices, stats jusqu'à 25, profil et habitudes.
+- Pass Premium Plus : 5 variantes, calcul le plus profond, 20 exercices, stats jusqu'à 50.
+- Une fonction verrouillée affiche le Pass requis. Le Pass n'ajoute jamais d'Elo. Aucun changement de prix ni de paiement.
+- Test par Pass : 36 / 36 (faux moteur UCI) ; suites précédentes inchangées. Le vrai Stockfish reste à vérifier sur appareil (« Tester Stockfish », fichiers dans `engine/`).
