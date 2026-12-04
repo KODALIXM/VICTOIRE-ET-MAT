@@ -322,6 +322,9 @@ ol.alts{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}
 .rv{display:flex;gap:10px;align-items:center}.rv small{color:var(--ivory-dim)}
 .anbar{height:10px;border-radius:6px;background:var(--navy);overflow:hidden}.anbar i{display:block;height:100%;background:var(--gold);transition:width .2s}
 .hmode{margin-top:6px}
+.mb.ex{width:min(100%,360px);height:auto;aspect-ratio:1;margin:0 auto}
+.mb.ex i{cursor:pointer;position:relative}
+.mb.ex i.tg::after{content:'';position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(242,177,52,.85)}
 </style>
 </head>
 <body>
@@ -354,6 +357,11 @@ ol.alts{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}
       <div class="panel"><h4 style="margin-top:0">Mode du Hibou</h4>
         <div class="seg" id="hmodes"><button type="button" data-h="learn" aria-pressed="true">Apprentissage</button><button type="button" data-h="comp" aria-pressed="false">Compétition</button><button type="button" data-h="ana" aria-pressed="false">Analyse</button></div>
         <p class="muted" id="hmode-help" style="margin-top:8px;font-size:13px">Explications détaillées et conseils pendant la partie.</p>
+      </div>
+      <div class="panel" id="eng-panel"><h4 style="margin-top:0">Moteur</h4>
+        <div class="chips" id="eng-st"></div>
+        <p class="muted" id="eng-help" style="margin-top:8px;font-size:13px">Stockfish calcule pendant les parties. Touche « Tester » pour vérifier qu'il tourne vraiment sur ton téléphone.</p>
+        <div class="btns"><button type="button" class="btn" id="eng-test">Tester Stockfish</button></div>
       </div>
       <div class="panel" id="opp-panel"><h4 style="margin-top:0">Adversaire</h4>
         <div class="seg" id="modes"><button type="button" data-m="man" aria-pressed="true">Réel · je saisis ses coups</button><button type="button" data-m="cpu" aria-pressed="false">Ordinateur</button></div>
@@ -456,8 +464,7 @@ const other=c=>c==='w'?'b':'w';
    Moteur chargé dans un Worker séparé. Le build lite-single évite
    SharedArrayBuffer et reste adapté à GitHub Pages / Android.
 */
-const SF_URL='https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/';
-const SF={method:0,worker:null,ready:false,loading:null,pending:null,seq:0,chain:Promise.resolve(),name:'',cfg:null,newGame:true,failedAt:0,perft:null};
+const SF={diag:[],src:'',worker:null,ready:false,loading:null,pending:null,seq:0,chain:Promise.resolve(),name:'',cfg:null,newGame:true,failedAt:0,perft:null};
 const CANCEL={cancelled:true};
 /* Configuration adaptative : appareil léger = moins de mémoire et des réflexions plus courtes.
    Le build « lite single » est mono-thread : le nombre de threads n'est pas configurable. */
@@ -497,49 +504,65 @@ function sfReset(){
   SF.worker=null;SF.ready=false;SF.loading=null;SF.pending=null;SF.perft=null;
   if(w){try{w.terminate();}catch(e){}}
 }
-/* Chargement : le Worker doit être de même origine, donc un petit script « blob » charge le moteur du CDN.
-   Méthode 1 : on télécharge le .wasm et on le fournit au moteur (Module.wasmBinary).
-   Méthode 2 : le moteur retrouve son .wasm via locateFile. La première qui répond « uciok » est gardée. */
-const SF_METHODS=[
-  url=>'(async function(){var r=await fetch("'+url+'stockfish-19-lite-single.wasm");if(!r.ok)throw 0;self.Module={wasmBinary:await r.arrayBuffer(),locateFile:function(p){return "'+url+'"+p;}};importScripts("'+url+'stockfish-19-lite-single.js");postMessage("__loaded__");})().catch(function(){postMessage("__failed__");});',
-  url=>'try{self.Module={locateFile:function(p){return "'+url+'"+p;}};importScripts("'+url+'stockfish-19-lite-single.js");postMessage("__loaded__");}catch(e){postMessage("__failed__");}'
-];
-function sfSpawn(method,finish){
-  const worker=new Worker(URL.createObjectURL(new Blob([SF_METHODS[method](SF_URL)],{type:'text/javascript'})));
+/* Chargement du moteur (3 sources, dans cet ordre) :
+   1. dossier « engine/ » du site (même origine, hors ligne, recommandé) ;
+   2. jsDelivr, 3. unpkg : un petit script « blob » charge le moteur du CDN
+      (a : le .wasm est téléchargé et fourni au moteur ; b : le moteur retrouve son .wasm via locateFile).
+   Chaque tentative est notée dans SF.diag pour que l'échec soit visible et diagnostiquable. */
+const SF_FILE='stockfish-19-lite-single';
+const SF_CDN=['https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/','https://unpkg.com/stockfish@19.0.1/bin/'];
+function sfPlan(){
+  const p=[];
+  if(/^https?:$/.test(location.protocol))p.push({k:'local',base:'engine/',n:'dossier engine/'});
+  SF_CDN.forEach(b=>{const n=b.includes('jsdelivr')?'jsDelivr':'unpkg';p.push({k:'wasm',base:b,n:n+' (wasm fourni)'});p.push({k:'locate',base:b,n:n+' (locateFile)'});});
+  return p;
+}
+const SF_BOOT={
+  wasm:url=>'(async function(){var r=await fetch("'+url+SF_FILE+'.wasm");if(!r.ok)throw new Error("wasm HTTP "+r.status);self.Module={wasmBinary:await r.arrayBuffer(),locateFile:function(p){return "'+url+'"+p;}};importScripts("'+url+SF_FILE+'.js");postMessage("__loaded__");})().catch(function(e){postMessage("__failed__:"+(e&&e.message||e));});',
+  locate:url=>'try{self.Module={locateFile:function(p){return "'+url+'"+p;}};importScripts("'+url+SF_FILE+'.js");postMessage("__loaded__");}catch(e){postMessage("__failed__:"+(e&&e.message||e));}'
+};
+function sfSpawn(step,finish){
+  const worker=step.k==='local'?new Worker(step.base+SF_FILE+'.js')
+    :new Worker(URL.createObjectURL(new Blob([SF_BOOT[step.k](step.base)],{type:'text/javascript'})));
   SF.worker=worker;
   worker.onmessage=ev=>{
     const line=String(ev.data&&ev.data.data!==undefined?ev.data.data:ev.data);
     if(line==='__loaded__'){worker.postMessage('uci');return;}
-    if(line==='__failed__'){finish(false);return;}
+    if(line.startsWith('__failed__')){finish(false,line.slice(11)||'échec du chargement');return;}
     sfLine(line,finish);
   };
-  worker.onerror=()=>{
+  worker.onerror=ev=>{
     if(SF.worker!==worker)return;
-    if(!SF.ready){finish(false);return;}
+    if(!SF.ready){finish(false,(ev&&ev.message)||'erreur du worker');return;}
     const j=SF.pending;
     sfReset();SF.failedAt=Date.now()-50000;   // moteur planté : nouvelle tentative dans 10 s
     if(j){clearTimeout(j.timer);clearTimeout(j.hard);j.resolve(null);}
   };
+  if(step.k==='local')worker.postMessage('uci');
 }
 function sfInit(){
   if(SF.ready&&SF.worker)return Promise.resolve(true);
   if(SF.loading)return SF.loading;
   if(Date.now()-SF.failedAt<60000)return Promise.resolve(false);   // échec récent : pas de nouvelle attente à chaque coup
+  SF.diag=[];SF.src='';
   SF.loading=(async()=>{
-    for(let m=0;m<SF_METHODS.length;m++){
+    for(const step of sfPlan()){
+      const t0=Date.now();
       const ok=await new Promise(res=>{
-        let done=false;
-        const finish=v=>{if(done)return;done=true;clearTimeout(t);res(v);};
-        const t=setTimeout(()=>finish(false),14000);
-        try{sfSpawn(m,finish);}catch(e){finish(false);}
+        let done=false,why='';
+        const finish=(v,w)=>{if(done)return;done=true;clearTimeout(t);why=w||'';res([v,why]);};
+        const t=setTimeout(()=>finish(false,'délai dépassé (14 s)'),14000);
+        try{sfSpawn(step,finish);}catch(e){finish(false,String(e&&e.message||e));}
       });
-      if(ok){SF.method=m+1;SF.loading=null;return true;}
+      SF.diag.push(step.n+' : '+(ok[0]?'OK':'échec — '+ok[1])+' ('+(Date.now()-t0)+' ms)');
+      if(ok[0]){SF.src=step.n;SF.loading=null;return true;}
       const w=SF.worker;SF.worker=null;SF.ready=false;if(w){try{w.terminate();}catch(e){}}
     }
     SF.failedAt=Date.now();SF.loading=null;return false;
   })();
   return SF.loading;
 }
+function sfStatus(){return SF.ready&&SF.worker?'ready':SF.loading?'loading':SF.failedAt&&Date.now()-SF.failedAt<60000?'failed':'idle';}
 function sfLine(line,finish){
   const w=SF.worker;if(!w)return;
   if(line.startsWith('id name '))SF.name=line.slice(8).trim();
@@ -1268,6 +1291,7 @@ function show(name){
   $('#t-pass').setAttribute('aria-current',name==='pass'?'page':'false');
   if(name==='hist')renderHist();else stopHist();
   if(name==='pass')renderPass();
+  if(name==='clan'){sfInit();setTimeout(engPanel,50);}   // préchargement du moteur dès l'écran de choix
   if(name==='game')render();
   window.scrollTo(0,0);
 }
@@ -1322,11 +1346,13 @@ async function coachThink(){
   setTimeout(async()=>{
     if(g!==G)return;
     const s=g.s,key=posKey(s);
-    let r=await sfAnalyze(s,sfConfig().quick);
+    let r=null;
+    if(sfStatus()==='ready')r=await sfAnalyze(s,sfConfig().quick);
+    else sfInit();   // chargement en arrière-plan : la première réponse vient du moteur de secours, Stockfish prend le relais ensuite
     if(r===CANCEL||g!==G||posKey(g.s)!==key)return;
     if(!r)r=e2think(s,650,16,g.hh.slice(0,-1));
     if(!r){g.busy=false;render();return;}
-    g.coach=coachBuild(r,s);g.eval=r.score;g.busy=false;render();
+    g.coach=coachBuild(r,s);g.eval=r.score;if(!r.fallback)g.sfEval=r.score;g.busy=false;render();
     const co=g.coach;
     setTimeout(()=>{if(g!==G||g.coach!==co||posKey(g.s)!==key||g.over)return;refine(co);},40);
   },40);
@@ -1344,10 +1370,20 @@ async function refine(co){
     co.best=r.best;co.sc=r.score;co.mate=r.mate;co.mated=r.mated;co.line=r.line;co.lineTxt=lineText(s,r.line);co.depth=r.depth;
     co.text=moveText(s,r.best);co.why=describe(s,r.best);co.tags=tactics(s,r.best,true);
     if(changed)co.note=(r.fallback?'Le moteur de secours':'Stockfish')+' a affiné son conseil après un calcul plus approfondi.';
-    g.eval=r.score;
+    g.eval=r.score;if(!r.fallback)g.sfEval=r.score;
   }
-  if(!co.fallback)applyBook(co,s,r);
+  if(!co.fallback){applyBook(co,s,r);weakFromEngine(g,co);}
   co.deep=true;render();
+}
+/* « Coup faible » calculé par Stockfish : on compare l'évaluation du meilleur coup avant ton coup
+   à celle de la position actuelle (après ton coup et la réponse adverse). */
+function weakFromEngine(g,co){
+  if(g.weakDone||g.prevSc==null||g.playedBest||co.fallback)return;
+  g.weakDone=true;
+  const loss=g.prevSc-co.sc;
+  if(g.prevMate>0&&co.sc<90000)g.weak={text:'Tu laisses passer un mat forcé en '+g.prevMate+' coup'+(g.prevMate>1?'s':'')+' (calcul Stockfish).'};
+  else if(loss>=150&&g.prevSc<90000)g.weak={text:'Ce coup te coûte environ '+(loss/100).toFixed(1).replace('.',',')+' pion d\'avantage (calcul Stockfish).'};
+  if(g.weak){g.st.wk++;render();}
 }
 function curElo(){const a=ratingSeries(loadH());return a[a.length-1].r;}
 /* Le coup du répertoire n'est retenu que si Stockfish le juge à moins de 0,4 pion du meilleur coup. */
@@ -1379,7 +1415,7 @@ function oppTurn(){
     if(g.level===3){
       const r=await sfAnalyze(g.s,sfConfig().opp);
       if(r===CANCEL||g!==G||posKey(g.s)!==key)return;
-      if(r&&r.best)m=r.best;else g.oppFallback=true;
+      if(r&&r.best){m=r.best;if(!r.fallback)g.sfEval=-r.score;}else g.oppFallback=true;
     }
     if(!m)m=pickOpp();
     g.busy=false;playMove(m);
@@ -1406,7 +1442,7 @@ function playMove(m){
   if(mine||g.manual)g.snaps.push({s:g.s,turn:me,moves:g.moves.length,fiche:g.fiche.length,keys:g.keys.length,hh:g.hh.length,st:{mv:g.st.mv,wk:g.st.wk},coach:g.coach,
     lastOpp:g.lastOpp,lastMv:g.lastMv,oppInfo:g.oppInfo,eval:g.eval,weak:g.weak});
   const txt=moveText(s,m);
-  if(mine){g.prevSc=cb?cb.sc:null;g.playedBest=!!(cb&&m.f===cb.best.f&&m.t===cb.best.t);}
+  if(mine){g.prevSc=cb&&!cb.fallback?cb.sc:null;g.prevMate=cb&&!cb.mated?cb.mate:0;g.weakDone=false;g.playedBest=!!(cb&&m.f===cb.best.f&&m.t===cb.best.t);}
   if(mine){
     g.st.mv++;g.moves.push(plain(m,txt,me));g.weak=null;g.lastOpp=null;g.oppInfo=null;g.coach=null;
   }else{
@@ -1419,7 +1455,7 @@ function playMove(m){
   g.s=apply(s,m);g.keys.push(posKey(g.s));g.hh.push(hashOf(g.s));
   const n=g.moves.length;
   afterMove();
-  if(mine&&cb&&!g.over&&!(m.f===cb.best.f&&m.t===cb.best.t))setTimeout(()=>assess(g,cb,s,m,hb,n),60);
+  if(mine&&cb&&cb.fallback&&!g.over&&!(m.f===cb.best.f&&m.t===cb.best.t))setTimeout(()=>assess(g,cb,s,m,hb,n),60);   // sans Stockfish seulement
 }
 function assess(g,cb,sb,m,hb,n){
   if(g!==G||g.over)return;
@@ -1438,7 +1474,7 @@ function restore(sn){
   const g=G;
   g.s=sn.s;g.moves.length=sn.moves;g.fiche.length=sn.fiche;g.keys.length=sn.keys;g.hh.length=sn.hh;g.st={mv:sn.st.mv,wk:sn.st.wk};g.coach=sn.coach;
   g.lastOpp=sn.lastOpp;g.lastMv=sn.lastMv;g.oppInfo=sn.oppInfo;g.eval=sn.eval;
-  g.over=null;g.weak=sn.weak||null;g.sel=-1;g.saved=false;g.busy=false;g.pending=null;
+  g.over=null;g.weak=sn.weak||null;g.weakDone=true;g.sel=-1;g.saved=false;g.busy=false;g.pending=null;
   g.leg=legal(g.s);g.thr=computeThr();closeBox();
   if(g.s.turn===g.user&&!g.coach)coachThink();else render();
 }
@@ -1484,10 +1520,11 @@ function renderTop(){
   else if(cur!==g.user)st='À l\'adversaire : saisis son coup'+(inCheck(g.s)?' (échec)':'');
   else st='À toi de jouer'+(inCheck(g.s)?' · échec !':'');
   $('#g-status').textContent=st;
-  const pct=Math.round(100/(1+Math.exp(-g.eval/250)));
+  const sfv=g.sfEval!=null&&!g.over;
+  const pct=sfv?Math.round(wpOf(g.sfEval)):Math.round(100/(1+Math.exp(-g.eval/250)));
   const lab=pct>=92?'Victoire en vue':pct>=75?'Domination':pct>=58?'Avantage':pct>=42?'Équilibre':pct>=25?'Sous pression':'Danger · vise la nulle';
   $('#p-fill').style.width=Math.max(3,Math.min(97,pct))+'%';
-  $('#p-txt').textContent=lab+' · '+pct+' %';
+  $('#p-txt').textContent=lab+' · '+pct+' %'+(sfv?' · Stockfish '+fmtEval(g.sfEval,0,0):'');
   $('#press').setAttribute('aria-valuenow',String(pct));
   const c=control(g.s.b),me=g.user==='w'?c.w:c.b,ad=g.user==='w'?c.b:c.w;
   $('#p-ctl').textContent=me+' – '+ad+' cases contrôlées';
@@ -1580,12 +1617,14 @@ function whyHTML(g,co){
   let t='<p style="margin-top:6px">'+co.why+'</p>';
   const a=co.alts||[];
   if(a.length>1&&!co.mate){const d=(a[0].score-a[1].score)/100;t+='<p class="muted" style="margin-top:6px">Deuxième choix du moteur : <b>'+moveText(g.s,a[1].line[0])+'</b> ('+fmtEval(a[1].score,a[1].mate,a[1].mated)+'), soit '+d.toFixed(1).replace('.',',')+' pion de moins.</p>';}
+  const wk=weakestPhase(loadH()),pk=g.moves.length<16?'o':matOf(g.s.b)<2600?'e':'m';
+  if(wk&&wk===pk)t+='<p class="muted" style="margin-top:6px">Rappel : d\'après tes parties analysées, la phase « '+PH_FR[wk]+' » est ta plus fragile. Prends ton temps ici.</p>';
   const an=co.a;if(an&&an.strat)t+='<p class="muted" style="margin-top:6px">'+an.strat+'</p>';
   return t;
 }
 function renderCoach(){
   const g=G,co=g.coach,cur=g.s.turn;
-  let h='<div class="coach-head"><b>HIBOU STOCKFISH</b><span class="chip gold">'+(co?co.a.phase:phaseOf(g))+'</span></div>';
+  let h='<div class="coach-head"><b>HIBOU STOCKFISH</b><span class="chip gold">'+(co?co.a.phase:phaseOf(g))+'</span></div><div class="chips" style="margin:-2px 0 6px">'+engChip()+'</div>';
   if(g.over){
     h+='<p class="say">'+overText()+'</p>';
   }else if(g.noCoach){
@@ -1771,6 +1810,14 @@ $('#ov-box').addEventListener('click',e=>{
   else if(a==='setpass'){setPass(b.dataset.p);closeBox();}
   else if(a==='topass'){closeBox();show('pass');}
   else if(a==='ancancel'){ANA.cancel=true;sfStop();closeBox();}
+  else if(a==='stcancel'){ST.cancel=true;sfStop();}
+  else if(a==='exo'){exStart(exCollect(b.dataset.id));}
+  else if(a==='exhint'){if(EX.e&&!EX.done){EX.sel=uciSq(EX.e.best,0);exRender('Indice : déplace la pièce en surbrillance.');}}
+  else if(a==='exsol'){if(EX.e&&!EX.done){EX.done=true;EX.sel=-1;exRender('Solution : '+EX.e.bestTxt+'. Variante de Stockfish : '+EX.e.var);}}
+  else if(a==='exnext'){
+    if(EX.i+1<EX.list.length){EX.i++;exShow();}
+    else box('<h3 style="margin:0">Exercices terminés</h3><p class="muted">'+EX.first+' réussi'+(EX.first>1?'s':'')+' du premier coup, '+EX.ok+' résolu'+(EX.ok>1?'s':'')+' sur '+EX.list.length+'.</p><div class="btns"><button type="button" class="btn" data-a="close">Fermer</button></div>');
+  }
 });
 $('#pick-w').addEventListener('click',()=>startGame('w'));
 $('#pick-b').addEventListener('click',()=>startGame('b'));
@@ -1790,7 +1837,8 @@ $('#levels').addEventListener('click',e=>{
 $('#t-play').addEventListener('click',()=>show(G?'game':'clan'));
 $('#t-hist').addEventListener('click',()=>show('hist'));
 $('#skip').addEventListener('click',endLogo);
-$('#h-cum').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){CUM_N=+b.dataset.n;renderHist();}});
+$('#h-cum').addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x){exStart(exCollect('all'));return;}const b=e.target.closest('[data-n]');if(b){CUM_N=+b.dataset.n;renderHist();}});
+$('#eng-test').addEventListener('click',()=>runSelfTest());
 $('#hmodes').addEventListener('click',e=>{
   const b=e.target.closest('[data-h]');if(!b)return;const m=b.dataset.h;
   if(m==='ana'){show('hist');return;}
@@ -1810,6 +1858,7 @@ $('#h-list').addEventListener('click',e=>{
 });
 /* Interruptions (Android : appel, changement d'appli, écran verrouillé) : le calcul est mis en pause
    pour ne pas vider la batterie, puis le coach reprend sur la position actuelle au retour. */
+document.addEventListener('click',ev=>{const c=ev.target.closest('#ex-b i[data-x]');if(c&&EX.e&&!EX.done)exTap(+c.dataset.x);});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){sfStop();if(G&&!G.over)G.busy=false;if(ANA.busy)ANA.cancel=true;return;}   // calcul annulé : on le relance au retour
   const g=G;
@@ -1876,6 +1925,7 @@ function bookPick(s,elo,hist){
   return c.slice().sort((a,b)=>used(a.n)-used(b.n)||Math.abs(a.lv-lv)-Math.abs(b.lv-lv))[0];
 }
 function fmtEval(sc,mate,mated){
+  if(!mate&&Math.abs(sc)>90000){mate=Math.max(1,Math.round((99999-Math.abs(sc))/100));mated=sc<0;}
   if(mate)return (mated?'−':'+')+'M'+mate;
   const v=sc/100;return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',');
 }
@@ -1883,6 +1933,19 @@ const evalWord=sc=>sc>=300?'net avantage':sc>=100?'avantage':sc>-100?'équilibre
 const MATEV=sc=>Math.abs(sc)>90000;
 
 /* Messages : uniquement à partir de résultats réels du moteur (score, mat, variantes) et de l'analyse tactique. */
+function engPanel(){
+  const el=$('#eng-st');if(!el)return;
+  el.innerHTML=engChip();
+  if(sfStatus()==='loading')setTimeout(engPanel,700);
+  else if(SF.diag.length&&sfStatus()==='failed')$('#eng-help').textContent='Stockfish n\'a pas pu être chargé ('+SF.diag[SF.diag.length-1]+'). Le coach utilise le moteur de secours. Touche « Tester » pour le détail.';
+}
+function engChip(){
+  const st=sfStatus();
+  if(st==='ready')return chip('Stockfish actif ('+(SF.src||'chargé')+')',true);
+  if(st==='loading')return chip('Chargement de Stockfish…');
+  if(st==='failed')return chip('Stockfish indisponible : moteur de secours');
+  return chip('Stockfish en attente');
+}
 function hibouMessages(g,co){
   const out=[];
   if(co.fallback){out.push({t:'Stockfish n\'a pas répondu : je me sers du moteur de secours intégré, moins fort. Les valeurs ne sont pas celles de Stockfish.',k:'warn'});}
@@ -1916,6 +1979,120 @@ function hibouHTML(g,co){
   if(co.book)h+='<p class="muted" style="margin-top:6px;font-size:13px">Ouverture du répertoire : <b>'+co.book.n+'</b>'+(co.book.chosen?' (coup choisi, vérifié par le moteur)':' (le moteur préfère un autre coup)')+'.</p>';
   h+='<div class="btns" style="margin-top:8px"><button type="button" class="btn" id="hb-rev">Revoir la position</button><button type="button" class="btn" id="hb-var">Afficher les variantes</button></div>';
   return h;
+}
+
+
+/* ----- Test de Stockfish sur l'appareil : chaque ligne est une mesure réelle, jamais une valeur écrite d'avance ----- */
+function stateFromFen(f){
+  const [pl,t,c,ep,hm,fm]=f.trim().split(/\s+/);const b=[];
+  for(const ch of pl.replace(/\//g,'')){if(ch>='1'&&ch<='8')for(let k=0;k<+ch;k++)b.push('');else b.push(ch);}
+  return {b,turn:t,cast:{K:c.includes('K')?1:0,Q:c.includes('Q')?1:0,k:c.includes('k')?1:0,q:c.includes('q')?1:0},ep:ep==='-'?-1:squareIndex(ep),half:+hm||0,full:+fm||1};
+}
+const ST={busy:false};
+const ST_POS=[
+  ['position de départ','rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'],
+  ['Kiwipete','r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1'],
+  ['partie italienne','r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4'],
+  ['finale de tours et pions','8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1'],
+  ['promotion en vue','rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8'],
+  ['position tactique','r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1']
+];
+async function runSelfTest(){
+  if(ST.busy)return;ST.busy=true;
+  const rows=[];const show=(done)=>box('<div style="max-height:84vh;overflow:auto;display:grid;gap:8px"><h3 style="margin:0">Test de Stockfish</h3>'
+    +'<ul class="al" style="margin:0">'+rows.map(r=>'<li>'+r+'</li>').join('')+'</ul>'
+    +(done?'':'<p class="muted" id="st-w">Calcul en cours… ne ferme pas l\'application.</p><div class="btns"><button type="button" class="btn" data-a="stcancel">Arrêter</button></div>')
+    +(done?'<div class="btns"><button type="button" class="btn" data-a="close">Fermer</button></div>':'')+'</div>');
+  const ok=v=>v?'✓ ':'✗ ';
+  ST.cancel=false;sfStop();show(false);
+  if(sfStatus()!=='ready'){if(SF.loading)await SF.loading;else{sfReset();SF.failedAt=0;}}   // nouvel essai de chargement complet si besoin
+  const up=await sfInit();
+  rows.push((up?'✓ ':'✗ ')+'Chargement : '+(up?'Stockfish démarré, source « '+SF.src+' »':'échec'));
+  SF.diag.forEach(d=>rows.push('<small class="muted">'+d+'</small>'));
+  if(!up){rows.push('✗ Aucune mesure possible : le moteur n\'est pas chargé. Pour un usage hors ligne, copie les fichiers '+SF_FILE+'.js et .wasm du paquet npm « stockfish@19.0.1 » (dossier bin) dans un dossier engine/ à côté de index.html.');ST.busy=false;show(true);return;}
+  rows.push(ok(/stockfish/i.test(SF.name))+'Identité UCI : '+(SF.name||'inconnue'));show(false);
+  const steps=[['Départ, profondeur 4',ST_POS[0][1],4,197281],['Kiwipete, profondeur 3',ST_POS[1][1],3,97862]];
+  for(const [nm,fen,d,exp] of steps){
+    if(ST.cancel)break;
+    const t=performance.now();const n=await sfPerft(fen,d);const ms=performance.now()-t;
+    rows.push(ok(n===exp)+'Règles (perft) '+nm+' : '+(n==null?'pas de réponse':n+' positions'+(n===exp?' = attendu':' ≠ attendu '+exp))+(n?' · '+Math.round(n/ms*1000).toLocaleString('fr-FR')+' positions/s':''));show(false);
+  }
+  const puz=[['Mat en 1 (Ta8)','6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1','a1a8'],['Mat du berger (Dxf7)','r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4','h5f7']];
+  for(const [nm,fen,exp] of puz){
+    if(ST.cancel)break;
+    const r=await sfAnalyze(stateFromFen(fen),1000);
+    if(r===CANCEL)break;
+    rows.push(ok(r&&r.uci===exp&&!r.fallback)+nm+' : '+(r?(r.uci+(r.mate?' · mat en '+r.mate:'')+' · prof. '+r.depth):'pas de réponse'));show(false);
+  }
+  let same=0,tot=0,dFast=0,dDeep=0,nodes=0,tms=0;
+  for(const [nm,fen] of ST_POS){
+    if(ST.cancel)break;
+    const s=stateFromFen(fen);
+    const a=await sfAnalyze(s,150);if(a===CANCEL||!a)continue;
+    const t=performance.now();const b=await sfAnalyze(s,1500);if(b===CANCEL||!b)continue;
+    tms+=performance.now()-t;nodes+=b.nodes||0;
+    tot++;if(a.uci===b.uci)same++;dFast+=a.depth;dDeep+=b.depth;
+  }
+  if(tot){rows.push('ℹ Stabilité : '+same+' / '+tot+' premiers choix identiques entre 150 ms et 1,5 s (profondeur moyenne '+(dFast/tot).toFixed(1)+' puis '+(dDeep/tot).toFixed(1)+', environ '+Math.round(nodes/tms*1000).toLocaleString('fr-FR')+' nœuds/s). Ce n\'est pas une mesure de force.');}
+  rows.push('ℹ Configuration appliquée : Hash '+sfConfig().hash+' Mo, 1 thread (build « lite single »), '+(sfConfig().low?'appareil léger':'appareil standard')+'.');
+  ST.busy=false;show(true);
+}
+
+
+/* ----- Exercices : les erreurs analysées deviennent des problèmes à résoudre -----
+   Ordre : perte la plus grande d'abord, multipliée par 1,5 si l'erreur tombe dans ta phase la plus fragile. */
+const EX={list:[],i:0,sel:-1,s:null,e:null,leg:[],tries:0,ok:0,first:0,done:false};
+const PH_FR={o:'ouverture',m:'milieu de partie',e:'finale'};
+function weakestPhase(a){
+  const mine=a.filter(r=>r.rep);if(mine.length<3)return null;
+  const P=['o','m','e'].map(k=>({k,n:mine.reduce((s,r)=>s+r.rep.ph[k][1],0),a:mine.reduce((s,r)=>s+r.rep.ph[k][0],0)})).filter(p=>p.n>=5).map(p=>({k:p.k,m:p.a/p.n}));
+  if(P.length<2)return null;P.sort((x,y)=>x.m-y.m);return P[0].k;
+}
+function exCollect(id){
+  const a=loadH(),wk=weakestPhase(a),out=[];
+  for(const r of a.filter(r=>r.rep&&(id==='all'||String(r.id)===String(id)))){
+    const st=statesOf(r);
+    for(const e of r.rep.errs){
+      if(!e.best||!st[e.ply])continue;
+      const ph=phaseAt(st[e.ply],e.ply);
+      out.push({rec:r,ply:e.ply,best:e.best,bestTxt:e.bestTxt,var:e.var,played:e.played,s:st[e.ply],side:r.side,score:e.loss*(ph===wk?1.5:1),ph});
+    }
+  }
+  return out.sort((x,y)=>y.score-x.score).slice(0,10);
+}
+function exStart(list){
+  if(!list.length){box('<h3 style="margin:0">Aucun exercice</h3><p class="muted">Analyse d\'abord une partie : tes erreurs deviendront des exercices.</p><div class="btns"><button type="button" class="btn" data-a="close">Fermer</button></div>');return;}
+  EX.list=list;EX.i=0;EX.ok=0;EX.first=0;exShow();
+}
+function exShow(){const e=EX.list[EX.i];EX.e=e;EX.s=e.s;EX.leg=legal(e.s);EX.sel=-1;EX.tries=0;EX.done=false;exRender('');}
+function exRender(msg,kind){
+  const e=EX.e,s=EX.s,flip=e.side==='b',sel=EX.sel,tg=sel>=0?EX.leg.filter(m=>m.f===sel).map(m=>m.t):[];
+  let b='';
+  for(let k=0;k<64;k++){const i=flip?63-k:k,p=s.b[i],d=((i>>3)+(i&7))%2===1;
+    b+='<i data-x="'+i+'" role="button" aria-label="'+sqName(i)+(p?' '+p:'')+'" class="'+(d?'d':'l')+(i===sel?' h':'')+(tg.includes(i)?' tg':'')+'">'+(p?'<b class="'+(isW(p)?'w':'b')+'">'+GL[p.toLowerCase()]+'</b>':'')+'</i>';}
+  box('<div style="max-height:90vh;overflow:auto;display:grid;gap:8px"><h3 style="margin:0">Exercice '+(EX.i+1)+' sur '+EX.list.length+'</h3>'
+    +'<p class="muted" style="margin:0">'+(s.turn==='w'?'Les Blancs':'Les Noirs')+' jouent. Trouve le meilleur coup (position de ta partie, coup '+(Math.floor(e.ply/2)+1)+', '+PH_FR[e.ph]+').</p>'
+    +'<div class="mb ex" id="ex-b" role="group" aria-label="Échiquier de l\'exercice">'+b+'</div>'
+    +'<p class="'+(kind==='ok'?'hb-m good':kind==='no'?'hb-m warn':'muted')+'" style="margin:0;min-height:1.4em">'+msg+'</p>'
+    +'<div class="btns"><button type="button" class="btn" data-a="exhint">Indice</button><button type="button" class="btn" data-a="exsol">Solution</button><button type="button" class="btn pri" data-a="exnext">'+(EX.i+1<EX.list.length?'Suivant':'Terminer')+'</button></div></div>');
+}
+function exTap(i){
+  const e=EX.e,s=EX.s;
+  if(EX.sel>=0&&EX.sel!==i){
+    const want=e.best.length>4?e.best[4]:'q';
+    const m=EX.leg.find(x=>x.f===EX.sel&&x.t===i&&(!x.pc||x.pc.toLowerCase()===want));
+    if(m){
+      if(uciOf(m)===e.best){
+        EX.done=true;EX.ok++;if(EX.tries===0)EX.first++;EX.sel=-1;
+        exRender('Bravo ! '+e.bestTxt+' est le meilleur coup. Variante de Stockfish : '+e.var,'ok');
+      }else{
+        EX.tries++;EX.sel=-1;
+        exRender(EX.tries>=2?'Toujours pas. Touche « Indice » ou « Solution ».':'Ce n\'est pas le meilleur coup. Réessaie.','no');
+      }
+      return;
+    }
+  }
+  const p=s.b[i];EX.sel=(p&&col(p)===s.turn&&EX.sel!==i)?i:-1;exRender('');
 }
 
 /* ----- Analyse d'une partie terminée -----
@@ -1992,7 +2169,7 @@ function reportHTML(rec,rep){
       +'<br><small>Tu as joué '+x.played+(x.missed?' (opportunité manquée)':'')+'.<br>Meilleur : <b>'+x.bestTxt+'</b> (surligné).</small></div></div>').join('');
   }
   h+='<p class="muted" style="font-size:12px;margin:6px 0 0">Analysé par '+rep.engine+', '+rep.ms+' ms par position, profondeur minimale '+rep.depth+'. Méthode : chances de gain, perte par coup, précision moyenne ; la concordance compte les coups identiques au premier choix du moteur.</p>';
-  h+='<div class="btns"><button type="button" class="btn" data-a="close">Fermer</button></div>';
+  h+='<div class="btns">'+(rep.errs.length?'<button type="button" class="btn pri" data-a="exo" data-id="'+rec.id+'">S\'entraîner sur ces erreurs</button>':'')+'<button type="button" class="btn" data-a="close">Fermer</button></div>';
   return h;
 }
 const uciSq=(u,o)=>u?squareIndex(u.slice(o,o+2)):-1;
@@ -2021,8 +2198,39 @@ function cumHTML(a){
   let h='<div class="panel"><div class="seg" id="cum-seg" role="group" aria-label="Période">'+[5,10,25,50].map(n=>'<button type="button" data-n="'+n+'" aria-pressed="'+(n===CUM_N)+'">'+n+' parties</button>').join('')+'</div>'
     +'<div class="sk"><div><span class="muted">Résultats</span><b>'+w+' V · '+d+' N · '+l+' D</b></div><div><span class="muted">Points</span><b>'+Math.round(pts)+' %</b></div>'
     +'<div><span class="muted">Précision moyenne</span><b>'+(an.length?pct(av('accMe')):'–')+'</b></div><div><span class="muted">Concordance moteur</span><b>'+(an.length?pct(av('concMe')*100):'–')+'</b></div></div>'
-    +'<p class="muted" style="font-size:12px;margin:6px 0 0">'+L.length+' partie'+(L.length>1?'s':'')+' · '+an.length+' analysée'+(an.length>1?'s':'')+' par Stockfish'+(L.length<CUM_N?' (moins de '+CUM_N+' parties jouées)':'')+'. Objectif de référence : 4,5 points sur 5, soit 90 % (un repère, pas une garantie).</p></div>';
+    +'<p class="muted" style="font-size:12px;margin:6px 0 0">'+(an.length?'<div class="btns" style="margin-top:8px"><button type="button" class="btn" data-ex="all">Mes exercices</button></div>':'')+'<p class="muted" style="font-size:12px;margin:6px 0 0">'+L.length+' partie'+(L.length>1?'s':'')+' · '+an.length+' analysée'+(an.length>1?'s':'')+' par Stockfish'+(L.length<CUM_N?' (moins de '+CUM_N+' parties jouées)':'')+'. Objectif de référence : 4,5 points sur 5, soit 90 % (un repère, pas une garantie).</p></div>';
   return h;
+}
+
+/* ----- Habitudes de jeu (mesurées sur tes coups, sans moteur) ----- */
+const HAB_C={},PN_FR={p:'pions',n:'cavaliers',b:'fous',r:'tours',q:'dame',k:'roi'};
+function habitOf(r){
+  if(HAB_C[r.id])return HAB_C[r.id];
+  const st=statesOf(r),o={n:0,P:{k:0,q:0,r:0,b:0,n:0,p:0},cap:0,chk:0,cast:0,qEarly:0,len:Math.ceil(r.moves.length/2)};
+  for(let i=0;i<r.moves.length;i++){
+    const m=r.moves[i],s=st[i];if(s.turn!==r.side||!s.b[m.f])continue;
+    const p=s.b[m.f].toLowerCase();o.n++;o.P[p]++;
+    if(s.b[m.t]||(p==='p'&&(m.f&7)!==(m.t&7)))o.cap++;
+    if(inCheck(st[i+1]))o.chk++;
+    if(p==='k'&&Math.abs((m.t&7)-(m.f&7))===2)o.cast=Math.floor(i/2)+1;
+    if(p==='q'&&i<14)o.qEarly=1;
+  }
+  return HAB_C[r.id]=o;
+}
+function habitRows(a){
+  const H=a.slice(0,50).map(habitOf).filter(o=>o.n>0);if(H.length<3)return [];
+  const tot=H.reduce((s,o)=>s+o.n,0),sum=k=>H.reduce((s,o)=>s+o[k],0);
+  const P=Object.keys(PN_FR).map(k=>[k,H.reduce((s,o)=>s+o.P[k],0)/tot]).sort((x,y)=>y[1]-x[1]);
+  const cap=sum('cap')/tot*100,chk=sum('chk')/tot*100,pawn=P.find(x=>x[0]==='p')[1]*100;
+  const cg=H.filter(o=>o.cast>0);
+  const style=(cap>=28||chk>=10)?'offensif (beaucoup de captures et d\'échecs)':(pawn>=38&&cap<22)?'positionnel (beaucoup de coups de pions, peu de captures)':'équilibré';
+  const rows=['<b>Pièces les plus jouées :</b> '+P.slice(0,2).map(x=>PN_FR[x[0]]+' ('+Math.round(x[1]*100)+' %)').join(', ')];
+  rows.push('<b>Captures :</b> '+Math.round(cap)+' % de tes coups · <b>échecs donnés :</b> '+Math.round(chk)+' %');
+  rows.push('<b>Roque :</b> joué dans '+cg.length+' partie'+(cg.length>1?'s':'')+' sur '+H.length+(cg.length?', en moyenne au coup '+Math.round(cg.reduce((s,o)=>s+o.cast,0)/cg.length):''));
+  const qe=H.filter(o=>o.qEarly).length;if(qe)rows.push('<b>Dame sortie tôt</b> (avant le coup 8) : '+qe+' partie'+(qe>1?'s':'')+' sur '+H.length);
+  rows.push('<b>Longueur moyenne :</b> '+Math.round(H.reduce((s,o)=>s+o.len,0)/H.length)+' coups');
+  rows.push('<b>Style (indicatif, mesuré sur tes coups) :</b> '+style);
+  return rows;
 }
 function profileHTML(a){
   const mine=a.filter(r=>r.rep);
@@ -2030,6 +2238,7 @@ function profileHTML(a){
   const top=Object.entries(opens).sort((x,y)=>y[1]-x[1]).slice(0,3);
   const rows=[];
   if(top.length)rows.push('<b>Ouvertures jouées :</b> '+top.map(x=>x[0]+' ('+x[1]+')').join(', '));
+  habitRows(a).forEach(r=>rows.push(r));
   if(mine.length>=3){
     const sum=(k,i)=>mine.reduce((s,r)=>s+r.rep[k][i][0],0),cn=(k,i)=>mine.reduce((s,r)=>s+r.rep[k][i][1],0);
     const P=[['ouverture','o'],['milieu de partie','m'],['finale','e']].map(([nm,k])=>({nm,k,n:mine.reduce((s,r)=>s+r.rep.ph[k][1],0),a:mine.reduce((s,r)=>s+r.rep.ph[k][0],0)})).filter(p=>p.n>=5).map(p=>({...p,m:p.a/p.n}));

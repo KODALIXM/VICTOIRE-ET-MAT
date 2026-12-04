@@ -46,3 +46,20 @@ Non fait / limites connues :
 - Cinq parties complètes (2 compétition, 3 apprentissage), 525 coups tous légaux, quota de 5 parties respecté ; analyse, annulation, reprise, statistiques 5/10/25/50, profil. Les chiffres de ces analyses viennent du faux moteur.
 - Android émulé (Pixel 5, CPU ralenti 4x) : chargement 166 ms, aucun défilement horizontal, cibles tactiles ≥ 44 px, pause et reprise en arrière-plan. Ce n'est pas un vrai téléphone.
 - Non-régression : coup joué, saisie adverse, fiche, indice, Rejouer, barre de pression, plan de victoire, écran Tarifs.
+
+## 4 décembre 2026 — Calcul Stockfish pendant les parties + reste du « non fait » (branche `tarifs-elo`)
+
+Ajouté :
+- **Chargement du moteur** : dossier `engine/` (hors ligne), puis jsDelivr, puis unpkg ; chaque tentative est notée. Pastille d'état dans le coach, panneau « Moteur » et bouton **Tester Stockfish** (règles perft, 2 mats, stabilité 150 ms / 1,5 s, vitesse). Le moteur se précharge dès l'écran de choix du clan.
+- **Démarrage rapide** : pendant le chargement, le premier conseil vient du moteur de secours (annoncé) puis Stockfish prend le relais.
+- **Barre de pression calculée par Stockfish** (affiche « Stockfish +0,3 »), y compris pendant le coup de l'adversaire en niveau Stockfish.
+- **« Coup faible » calculé par Stockfish** (perte ≥ 1,5 pion ou mat manqué) ; l'ancien moteur ne sert plus qu'en secours.
+- **Exercices interactifs** tirés des erreurs analysées (indice, solution, variante Stockfish), ordonnés selon la phase la plus fragile.
+- **Habitudes et style** mesurés sur les coups : pièces jouées, captures, échecs, roque, dame sortie tôt, longueur, style indicatif. Rappel personnalisé dans « Pourquoi ce coup ? ».
+
+Tests : 20 nouveaux (ordre des sources, échecs de chargement, préchargement, démarrage rapide, barre, coup faible, auto-test, exercices, habitudes) + 5 suites précédentes rejouées (perft, ouvertures et couche moteur, Android, diagnostics, 5 parties complètes). Tous avec un FAUX moteur UCI quand il s'agit du moteur.
+
+Reste à faire :
+- **Exécuter le vrai Stockfish** : impossible dans l'environnement de travail (réseau bloqué). À vérifier avec « Tester Stockfish » sur un appareil connecté.
+- L'objectif 4,5 / 5 et 99 % de concordance ne peuvent être mesurés qu'avec le vrai moteur sur appareil.
+- Le coup faible vient du faux moteur dans mes tests, jamais d'un vrai Stockfish.
