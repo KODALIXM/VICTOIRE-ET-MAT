@@ -1,5 +1,5 @@
 # APK Android gratuit, construit sur GitHub (aucun compte Google Play requis).
-# Résultat : onglet Actions → ce workflow → « Artifacts » → victoire-et-mat-apk.
+# Résultat : page Releases du dépôt (tag apk-latest) → victoire-et-mat.apk.
 name: Construire l'APK Android
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ on:
     branches: [tarifs-elo]
     paths: ['index.html', 'icons/**', 'sw.js', 'manifest.webmanifest', '.github/workflows/android.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -43,3 +43,13 @@ jobs:
         with:
           name: victoire-et-mat-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Renommer l'APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk victoire-et-mat.apk
+      - name: Publier l'APK en téléchargement direct
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: VICTOIRE & MAT, APK Android (essai)
+          body: APK de test. Télécharge victoire-et-mat.apk puis ouvre-le sur ton téléphone Android.
+          prerelease: true
+          files: victoire-et-mat.apk
