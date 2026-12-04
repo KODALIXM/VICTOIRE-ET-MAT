@@ -22,9 +22,15 @@ jobs:
     steps:
       - name: Checkout test branch
         uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Validate hosted PWA for Android TWA
-        run: npx --yes @bubblewrap/cli validate --url=https://vem-pwa-android-preview.onrender.com
+        run: |
+          printf 'n\n' | npx --yes @bubblewrap/cli validate --url=https://vem-pwa-android-preview.onrender.com
