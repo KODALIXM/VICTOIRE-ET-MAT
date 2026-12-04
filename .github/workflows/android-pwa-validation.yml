@@ -1,0 +1,30 @@
+name: Validate Android PWA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/vem-android-test-distribution
+    paths:
+      - "index.html"
+      - "manifest.json"
+      - "service-worker.js"
+      - "icons/**"
+      - ".github/workflows/android-pwa-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-pwa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout test branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate hosted PWA for Android TWA
+        run: npx --yes @bubblewrap/cli validate --url=https://vem-pwa-android-preview.onrender.com
