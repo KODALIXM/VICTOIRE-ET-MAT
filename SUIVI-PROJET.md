@@ -94,3 +94,9 @@ Note du 4 décembre 2026 (documentation officielle du paquet) : le `.js` attend 
 ## 4 décembre 2026 — Tarifs en carrousel 3D
 - Écran Tarifs : les 4 Pass sont sur un cylindre 3D qu'on fait tourner au doigt, à la souris, aux flèches ou aux points ; il s'arrête sur le Pass conseillé à l'entrée. Test navigateur : 7 / 7 (4 cartes, bouton, glisser, 4 Pass atteignables, prix, aucun défilement horizontal, aucune erreur).
 - Musique : aucune musique ni aucun son dans cette version (recherche dans le code : aucun Audio ni AudioContext). Rien à retirer ; si une musique est entendue, elle vient d'une autre version.
+
+## 4 décembre 2026 — Vrai Stockfish installé et exécuté
+- `engine/` contient maintenant **Stockfish 19.0.1 lite (un thread, 1,8 Mo)**, ajouté au dépôt par le workflow « Ajouter Stockfish au dépôt » ; licence GPL v3 dans `engine/Copying.txt`. Il est servi par ton propre site : plus besoin de CDN.
+- **Exécuté pour de vrai** dans Chromium (serveur local, version de bureau, pas un téléphone) : chargement 0,24 s, position de départ → e2e4 (profondeur 18, 3 variantes), mat du berger → h5f7 mat en 1, perft 4 = 197 281, environ 400 000 nœuds/s sur cette machine, aucune erreur.
+- **Deux parties** Stockfish (250 ms/coup) contre le moteur de secours bridé : 2 victoires par mat (65 et 62 coups). Cela ne mesure aucun Elo.
+- Toujours non mesuré : la vitesse et la force sur un vrai téléphone, l'objectif 4,5 / 5 et 99 % de concordance.
