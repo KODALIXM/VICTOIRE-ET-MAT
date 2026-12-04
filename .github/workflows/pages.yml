@@ -1,0 +1,41 @@
+# Publication gratuite sur GitHub Pages. Le moteur Stockfish est téléchargé depuis npm
+# pendant la publication (le réseau de GitHub Actions est ouvert) et placé dans engine/.
+name: Publier le site
+on:
+  push:
+    branches: [tarifs-elo]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger Stockfish 19.0.1 (npm)
+        run: |
+          set -e
+          mkdir -p /tmp/sf && cd /tmp/sf
+          npm pack stockfish@19.0.1
+          tar xzf stockfish-19.0.1.tgz
+          cp package/bin/stockfish-19-lite-single.js package/bin/stockfish-19-lite-single.wasm "$GITHUB_WORKSPACE/engine/"
+          cp package/Copying.txt "$GITHUB_WORKSPACE/engine/Copying.txt" 2>/dev/null || cp package/LICENSE "$GITHUB_WORKSPACE/engine/Copying.txt" 2>/dev/null || true
+          ls -l "$GITHUB_WORKSPACE/engine"
+      - name: Préparer le site
+        run: |
+          mkdir -p _site
+          cp -r index.html manifest.webmanifest sw.js icons engine _site/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: dep
+        uses: actions/deploy-pages@v4
