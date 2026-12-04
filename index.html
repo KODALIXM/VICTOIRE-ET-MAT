@@ -1305,7 +1305,7 @@ function mkGame(user,lv,man){
 }
 function startGame(user){
   if(!useGame()){limitBox();return;}
-  const comp=coachMode==='comp';
+  const comp=coachMode==='comp'&&perk().comp;
   sfStop();sfNewGame();
   G=mkGame(user,comp?3:level,comp?false:manual);
   G.cmode=coachMode;G.noCoach=comp;
@@ -1360,11 +1360,12 @@ async function coachThink(){
 async function refine(co){
   const g=G,s=g.s,key=posKey(s);
   const inBook=!!bookPick(s,curElo(),loadH());   // position du répertoire : plus de variantes pour juger le coup du livre
-  let r=await sfAnalyze(s,sfConfig().deep,{multipv:inBook?6:3});
+  const pk=perk();
+  let r=await sfAnalyze(s,Math.max(1200,Math.round(sfConfig().deep*pk.ms)),{multipv:Math.max(pk.mpv,inBook?6:1)});
   if(r===CANCEL||g!==G||posKey(g.s)!==key||g.over)return;
   if(!r)r=e2think(s,3800,28,g.hh.slice(0,-1));
   if(!r){co.deep=true;render();return;}
-  co.engine=r.engine;co.fallback=!!r.fallback;co.alts=r.lines||[];
+  co.engine=r.engine;co.fallback=!!r.fallback;co.alts=(r.lines||[]).slice(0,pk.mpv);
   if(r&&r.depth>=co.depth){
     const changed=r.best.f!==co.best.f||r.best.t!==co.best.t||r.best.pc!==co.best.pc;
     co.best=r.best;co.sc=r.score;co.mate=r.mate;co.mated=r.mated;co.line=r.line;co.lineTxt=lineText(s,r.line);co.depth=r.depth;
@@ -1649,8 +1650,8 @@ function renderCoach(){
     }
     h+='<p style="margin-top:8px">'+verdict+'</p>';
     h+=hibouHTML(g,co);
-    h+=det('why','Pourquoi ce coup ?',whyHTML(g,co));
-    h+=det('var','Variantes principales',altsHTML(g.s,co));
+    h+=det('why','Pourquoi ce coup ?',perk().why?whyHTML(g,co):lockNote('why'));
+    h+=det('var','Variantes principales',perk().variants?altsHTML(g.s,co):lockNote('variants'));
     h+=planHTML(co,g);
     h+=det('tact','Opportunités tactiques',co.opps.length
       ?'<ul class="opp">'+co.opps.map(x=>'<li><b>'+x.txt+'</b><div class="chips">'+tagHTML(x.tags)+'</div></li>').join('')+'</ul>'
@@ -1778,7 +1779,7 @@ function renderHist(){
   $('#h-stats').innerHTML=a.length?'<span class="chip">'+a.length+' partie'+(a.length>1?'s':'')+'</span><span class="chip good">'+w+' victoire'+(w>1?'s':'')+'</span><span class="chip">'+d+' nulle'+(d>1?'s':'')+'</span><span class="chip bad">'+l+' défaite'+(l>1?'s':'')+'</span>':'';
   renderProg(a);
   {const pr=ratingSeries(a);PS.elo=pr[pr.length-1].r;PS.n=a.length;}
-  $('#h-cum').innerHTML=cumHTML(a)+(a.length?profileHTML(a):'');
+  $('#h-cum').innerHTML=cumHTML(a)+(a.length?(perk().prof?profileHTML(a):'<div class="panel"><p class="muted">Profil et habitudes : réservé au Pass Max et au-dessus. <button type="button" class="btn" data-lock="prof">Voir</button></p></div>'):'');
   if(!a.length){
     HC=[];
     $('#h-list').innerHTML='<div class="panel empty"><h3 style="font-family:var(--f-display);letter-spacing:.06em">Aucun match joué</h3><p class="muted">Termine une partie et enregistre-la : elle apparaîtra ici avec un aperçu animé de tous tes coups.</p><button type="button" class="btn pri" id="h-go">Jouer une partie</button></div>';
@@ -1837,17 +1838,20 @@ $('#levels').addEventListener('click',e=>{
 $('#t-play').addEventListener('click',()=>show(G?'game':'clan'));
 $('#t-hist').addEventListener('click',()=>show('hist'));
 $('#skip').addEventListener('click',endLogo);
-$('#h-cum').addEventListener('click',e=>{const x=e.target.closest('[data-ex]');if(x){exStart(exCollect('all'));return;}const b=e.target.closest('[data-n]');if(b){CUM_N=+b.dataset.n;renderHist();}});
+$('#h-cum').addEventListener('click',e=>{const lk=e.target.closest('[data-lock]');if(lk){lockBox(lk.dataset.lock);return;}const x=e.target.closest('[data-ex]');if(x){exStart(exCollect('all'));return;}const b=e.target.closest('[data-n]');if(b){const n=+b.dataset.n;if(!perk().cum.includes(n)){lockBox('cum'+n);return;}CUM_N=n;renderHist();}});
 $('#eng-test').addEventListener('click',()=>runSelfTest());
 $('#hmodes').addEventListener('click',e=>{
   const b=e.target.closest('[data-h]');if(!b)return;const m=b.dataset.h;
   if(m==='ana'){show('hist');return;}
+  if(m==='comp'&&!perk().comp){lockBox('comp');return;}
   coachMode=m;for(const x of $('#hmodes').children)x.setAttribute('aria-pressed',String(x===b));
   $('#opp-panel').hidden=m==='comp';
   $('#hmode-help').textContent=m==='comp'?'Tu affrontes Stockfish à pleine force. Pas de coaching pendant la partie, analyse complète ensuite.':'Explications détaillées et conseils pendant la partie.';
 });
 $('#coach').addEventListener('click',e=>{
   if(e.target.closest('#hb-rev')&&G&&!G.busy&&!G.over&&G.s.turn===G.user&&!G.noCoach){sfStop();coachThink();}
+  else if(e.target.closest('#hb-var')&&!perk().variants){lockBox('variants');}
+  else if(e.target.closest('[data-lock]')){lockBox(e.target.closest('[data-lock]').dataset.lock);}
   else if(e.target.closest('#hb-var')){OPEN.var=true;const d=$('#coach details[data-k="var"]');if(d){d.open=true;d.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});}}
 });
 $('#h-list').addEventListener('click',e=>{
@@ -1939,6 +1943,7 @@ function engPanel(){
   if(sfStatus()==='loading')setTimeout(engPanel,700);
   else if(SF.diag.length&&sfStatus()==='failed')$('#eng-help').textContent='Stockfish n\'a pas pu être chargé ('+SF.diag[SF.diag.length-1]+'). Le coach utilise le moteur de secours. Touche « Tester » pour le détail.';
 }
+function lockNote(f){return '<p class="muted" style="margin-top:6px">Réservé au '+NEED[f]+' et au-dessus. <button type="button" class="btn" data-lock="'+f+'" style="min-height:44px">Voir</button></p>';}
 function engChip(){
   const st=sfStatus();
   if(st==='ready')return chip('Stockfish actif ('+(SF.src||'chargé')+')',true);
@@ -2061,6 +2066,8 @@ function exCollect(id){
   return out.sort((x,y)=>y.score-x.score).slice(0,10);
 }
 function exStart(list){
+  if(!perk().ex){lockBox('ex');return;}
+  list=list.slice(0,perk().ex);
   if(!list.length){box('<h3 style="margin:0">Aucun exercice</h3><p class="muted">Analyse d\'abord une partie : tes erreurs deviendront des exercices.</p><div class="btns"><button type="button" class="btn" data-a="close">Fermer</button></div>');return;}
   EX.list=list;EX.i=0;EX.ok=0;EX.first=0;exShow();
 }
@@ -2169,11 +2176,12 @@ function reportHTML(rec,rep){
       +'<br><small>Tu as joué '+x.played+(x.missed?' (opportunité manquée)':'')+'.<br>Meilleur : <b>'+x.bestTxt+'</b> (surligné).</small></div></div>').join('');
   }
   h+='<p class="muted" style="font-size:12px;margin:6px 0 0">Analysé par '+rep.engine+', '+rep.ms+' ms par position, profondeur minimale '+rep.depth+'. Méthode : chances de gain, perte par coup, précision moyenne ; la concordance compte les coups identiques au premier choix du moteur.</p>';
-  h+='<div class="btns">'+(rep.errs.length?'<button type="button" class="btn pri" data-a="exo" data-id="'+rec.id+'">S\'entraîner sur ces erreurs</button>':'')+'<button type="button" class="btn" data-a="close">Fermer</button></div>';
+  h+='<div class="btns">'+(rep.errs.length&&perk().ex?'<button type="button" class="btn pri" data-a="exo" data-id="'+rec.id+'">S\'entraîner sur ces erreurs</button>':'')+'<button type="button" class="btn" data-a="close">Fermer</button></div>';
   return h;
 }
 const uciSq=(u,o)=>u?squareIndex(u.slice(o,o+2)):-1;
 async function runAnalysis(id){
+  if(!perk().rep){lockBox('rep');return;}
   const a=loadH(),rec=a.find(r=>String(r.id)===String(id));if(!rec)return;
   if(rec.rep){box('<div style="max-height:84vh;overflow:auto;display:grid;gap:8px">'+reportHTML(rec,rec.rep)+'</div>');return;}
   if(ANA.busy)return;
@@ -2190,12 +2198,14 @@ async function runAnalysis(id){
 
 /* ----- Statistiques cumulées et profil ----- */
 let CUM_N=5;
+function cumFix(){if(!perk().cum.includes(CUM_N))CUM_N=5;}
 function cumHTML(a){
+  cumFix();
   if(!a.length)return '';
   const L=a.slice(0,CUM_N),w=L.filter(r=>r.res==='win').length,d=L.filter(r=>r.res==='draw').length,l=L.length-w-d;
   const an=L.filter(r=>r.rep),av=k=>an.length?an.reduce((s,r)=>s+(r.rep[k]||0),0)/an.length:null;
   const pts=(w+d*0.5)/L.length*100;
-  let h='<div class="panel"><div class="seg" id="cum-seg" role="group" aria-label="Période">'+[5,10,25,50].map(n=>'<button type="button" data-n="'+n+'" aria-pressed="'+(n===CUM_N)+'">'+n+' parties</button>').join('')+'</div>'
+  let h='<div class="panel"><div class="seg" id="cum-seg" role="group" aria-label="Période">'+[5,10,25,50].map(n=>'<button type="button" data-n="'+n+'" aria-pressed="'+(n===CUM_N)+'">'+n+' parties'+(perk().cum.includes(n)?'':' 🔒')+'</button>').join('')+'</div>'
     +'<div class="sk"><div><span class="muted">Résultats</span><b>'+w+' V · '+d+' N · '+l+' D</b></div><div><span class="muted">Points</span><b>'+Math.round(pts)+' %</b></div>'
     +'<div><span class="muted">Précision moyenne</span><b>'+(an.length?pct(av('accMe')):'–')+'</b></div><div><span class="muted">Concordance moteur</span><b>'+(an.length?pct(av('concMe')*100):'–')+'</b></div></div>'
     +'<p class="muted" style="font-size:12px;margin:6px 0 0">'+(an.length?'<div class="btns" style="margin-top:8px"><button type="button" class="btn" data-ex="all">Mes exercices</button></div>':'')+'<p class="muted" style="font-size:12px;margin:6px 0 0">'+L.length+' partie'+(L.length>1?'s':'')+' · '+an.length+' analysée'+(an.length>1?'s':'')+' par Stockfish'+(L.length<CUM_N?' (moins de '+CUM_N+' parties jouées)':'')+'. Objectif de référence : 4,5 points sur 5, soit 90 % (un repère, pas une garantie).</p></div>';
@@ -2258,11 +2268,25 @@ function profileHTML(a){
 /* ===== Tarifs, Pass et quota ===== */
 const START_ELO=800,ELO_MIN=400,ELO_MAX=3600,FREE_DAILY=5;
 const PASSES=[
-  {id:'free',name:'Gratuit',price:0,min:400,max:1000,daily:FREE_DAILY,feats:[FREE_DAILY+' parties par jour','Elo compté jusqu\'à 1 000','Coach et historique inclus']},
-  {id:'simple',name:'Pass Simple',price:2000,min:400,max:1000,daily:0,feats:['Parties illimitées','Zone Elo 400 – 1 000','Coach et historique inclus']},
-  {id:'max',name:'Pass Max',price:4000,min:1000,max:2000,daily:0,feats:['Parties illimitées','Zone Elo 1 000 – 2 000','Zone du Pass Simple incluse']},
-  {id:'plus',name:'Pass Premium Plus',price:10000,min:2000,max:3600,daily:0,feats:['Parties illimitées','Zone Elo 2 000 – 3 600','Zones Simple et Max incluses']}
+  {id:'free',name:'Gratuit',price:0,min:400,max:1000,daily:FREE_DAILY,
+    coach:{ms:.35,mpv:1,why:false,rep:false,ex:0,cum:[5],prof:false,comp:false,variants:false},
+    feats:[FREE_DAILY+' parties par jour','Elo compté jusqu\'à 1 000','Coach Stockfish : meilleur coup, flèche et évaluation (1 variante, calcul court)']},
+  {id:'simple',name:'Pass Simple',price:2000,min:400,max:1000,daily:0,
+    coach:{ms:.6,mpv:3,why:true,rep:true,ex:3,cum:[5,10],prof:false,comp:true,variants:true},
+    feats:['Parties illimitées','Zone Elo 400 – 1 000','Coach : 3 variantes, « pourquoi ce coup », rapport de partie','3 exercices, statistiques sur 5 et 10 parties','Mode Compétition contre Stockfish']},
+  {id:'max',name:'Pass Max',price:4000,min:1000,max:2000,daily:0,
+    coach:{ms:1,mpv:3,why:true,rep:true,ex:10,cum:[5,10,25],prof:true,comp:true,variants:true},
+    feats:['Parties illimitées','Zone Elo 1 000 – 2 000','Zone du Pass Simple incluse','Calcul plus profond du coach','10 exercices, statistiques jusqu\'à 25 parties, profil et habitudes']},
+  {id:'plus',name:'Pass Premium Plus',price:10000,min:2000,max:3600,daily:0,
+    coach:{ms:1.4,mpv:5,why:true,rep:true,ex:20,cum:[5,10,25,50],prof:true,comp:true,variants:true},
+    feats:['Parties illimitées','Zone Elo 2 000 – 3 600','Zones Simple et Max incluses','Calcul le plus profond, 5 variantes','20 exercices, statistiques jusqu\'à 50 parties']}
 ];
+const perk=()=>curPass().coach;
+const NEED={why:'Pass Simple',rep:'Pass Simple',ex:'Pass Simple',comp:'Pass Simple',variants:'Pass Simple',prof:'Pass Max',cum10:'Pass Simple',cum25:'Pass Max',cum50:'Pass Premium Plus'};
+function lockBox(f){
+  const lab={why:'« Pourquoi ce coup ? »',rep:'Le rapport de partie',ex:'Les exercices',comp:'Le mode Compétition',variants:'Les variantes principales',prof:'Le profil et les habitudes',cum10:'Les statistiques sur 10 parties',cum25:'Les statistiques sur 25 parties',cum50:'Les statistiques sur 50 parties'}[f]||'Cette fonction';
+  box('<h3 style="margin:0">Fonction réservée</h3><p class="muted">'+lab+' est disponible à partir du '+NEED[f]+'. Ton Pass actuel : '+curPass().name+'. Le Pass n\'ajoute jamais d\'Elo : il élargit seulement ce que Stockfish t\'apporte.</p><div class="btns"><button type="button" class="btn pri" data-a="topass">Voir les tarifs</button><button type="button" class="btn" data-a="close">Fermer</button></div>');
+}
 const PKEY='vem_pass_v1',QKEY='vem_quota_v1';
 let pmem=null,qmem=null,oppElo=null;
 const PS={elo:START_ELO,n:0};
@@ -2273,6 +2297,7 @@ function curPass(){let id=pmem;try{id=localStorage.getItem(PKEY)||id;}catch(e){}
 function setPass(id){
   pmem=id;try{localStorage.setItem(PKEY,id);}catch(e){}
   renderQuota();renderPass();
+  if(G)render();
 }
 const recPass=elo=>PASSES.find(p=>p.id!=='free'&&p.max>elo)||PASSES[3];
 
