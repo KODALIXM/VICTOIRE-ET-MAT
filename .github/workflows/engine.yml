@@ -1,0 +1,29 @@
+# Ajoute Stockfish 19.0.1 (version légère, un seul thread, adaptée aux téléphones) au dépôt, dans engine/.
+# Se lance à l'envoi de ce fichier ; le résultat est un commit « Ajout de Stockfish » sur la même branche.
+name: Ajouter Stockfish au dépôt
+on:
+  push:
+    paths: ['.github/workflows/engine.yml']
+permissions:
+  contents: write
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger Stockfish 19.0.1 (npm)
+        run: |
+          set -e
+          mkdir -p /tmp/sf && cd /tmp/sf
+          npm pack stockfish@19.0.1
+          tar xzf stockfish-19.0.1.tgz
+          cp package/bin/stockfish-19-lite-single.js package/bin/stockfish-19-lite-single.wasm "$GITHUB_WORKSPACE/engine/"
+          ls package | head -20
+          cp package/Copying.txt "$GITHUB_WORKSPACE/engine/Copying.txt" 2>/dev/null || true
+          ls -l "$GITHUB_WORKSPACE/engine"
+      - name: Enregistrer dans le dépôt
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f engine
+          git diff --cached --quiet && echo "Déjà à jour" || (git commit -m "Ajout de Stockfish 19.0.1 lite (un thread) dans engine/" && git push)
