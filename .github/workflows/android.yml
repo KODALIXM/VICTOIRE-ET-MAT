@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [tarifs-elo]
-    paths: ['index.html', 'icons/**', 'sw.js', 'manifest.webmanifest', '.github/workflows/android.yml']
+    paths: ['index.html', 'tools/**', 'icons/**', 'sw.js', 'manifest.webmanifest', '.github/workflows/android.yml']
 permissions:
   contents: write
 jobs:
@@ -35,6 +35,8 @@ jobs:
           npm install @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2
           npx cap init "VICTOIRE & MAT" com.victoiremat.app --web-dir www
           npx cap add android
+          pip install pillow
+          python3 tools/make_icons.py android
           npx cap sync android
       - name: Construire l'APK
         working-directory: android

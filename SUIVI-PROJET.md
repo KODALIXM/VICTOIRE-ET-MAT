@@ -86,3 +86,7 @@ Note du 4 décembre 2026 (documentation officielle du paquet) : le `.js` attend 
 
 - Workflow `.github/workflows/android.yml` : Capacitor 6.1.2 + Gradle sur GitHub Actions, avec Stockfish téléchargé depuis npm. Produit `app-debug.apk` (artefact « victoire-et-mat-apk »). Gratuit, sans compte Google Play.
 - Non vérifié : le workflow n'a jamais tourné, l'APK n'a jamais été installé. Icône Android par défaut de Capacitor (les icônes du site ne sont pas encore reprises). APK de test (debug) : pas publiable tel quel sur le Play Store.
+
+## 4 décembre 2026 — Logo officiel
+- Logo fourni par Dominique (roi doré sur fond #12203A) : source `icons/logo-source.jpg`, script `tools/make_icons.py` (icônes du site/PWA et icônes Android générées à la construction de l'APK). APK téléchargeable : Release `apk-latest`.
+- Non fait : l'écran d'accueil animé de l'application n'utilise pas encore ce logo.
