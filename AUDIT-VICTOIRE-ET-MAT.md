@@ -1,6 +1,7 @@
 # Audit de VICTOIRE & MAT — 4 décembre 2026
 
 Base auditée : `main` au commit 601e92d (sauvegardée dans la branche `sauvegarde-avant-maj-plateforme`). Travail sur la branche `maj-plateforme`. Rien n'est fusionné dans `main` sans validation.
+Mise à jour : voir SUIVI-PROJET.md (section « Mise à jour plateforme »).
 Méthode : lecture du dépôt et tests exécutés dans Chromium (fichier local). Ce qui n'a pas été testé est indiqué comme tel.
 
 ## 1. Architecture existante

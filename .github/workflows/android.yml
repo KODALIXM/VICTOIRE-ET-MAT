@@ -4,7 +4,7 @@ name: Construire l'APK Android
 on:
   workflow_dispatch:
   push:
-    branches: [tarifs-elo]
+    branches: [tarifs-elo, maj-plateforme]
     paths: ['index.html', 'tools/**', 'icons/**', 'sw.js', 'manifest.webmanifest', '.github/workflows/android.yml']
 permissions:
   contents: write
@@ -50,7 +50,7 @@ jobs:
       - name: Publier l'APK en téléchargement direct
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-latest
+          tag_name: ${{ github.ref_name == 'maj-plateforme' && 'apk-maj' || 'apk-latest' }}
           name: VICTOIRE & MAT, APK Android (essai)
           body: APK de test. Télécharge victoire-et-mat.apk puis ouvre-le sur ton téléphone Android.
           prerelease: true

@@ -100,3 +100,13 @@ Note du 4 décembre 2026 (documentation officielle du paquet) : le `.js` attend 
 - **Exécuté pour de vrai** dans Chromium (serveur local, version de bureau, pas un téléphone) : chargement 0,24 s, position de départ → e2e4 (profondeur 18, 3 variantes), mat du berger → h5f7 mat en 1, perft 4 = 197 281, environ 400 000 nœuds/s sur cette machine, aucune erreur.
 - **Deux parties** Stockfish (250 ms/coup) contre le moteur de secours bridé : 2 victoires par mat (65 et 62 coups). Cela ne mesure aucun Elo.
 - Toujours non mesuré : la vitesse et la force sur un vrai téléphone, l'objectif 4,5 / 5 et 99 % de concordance.
+
+## 4 décembre 2026 — Mise à jour plateforme (branche `maj-plateforme`, NON fusionnée)
+Décisions de Dominique : 2 Pass de la mission ; comptes Supabase.
+Fait et testé (navigateur) :
+- Audit : `AUDIT-VICTOIRE-ET-MAT.md`. Tests réels : le Pass se débloque en modifiant le stockage de l'appareil (faille critique, sans serveur) ; le compteur résiste à un effacement mais reste contournable ; aucune clé secrète dans le dépôt.
+- Pass : Gratuit, **Pass 1 (2 000 FCFA, Elo 400–1 200)**, **Pass 2 (6 000 FCFA, Elo 1 200–3 600)** ; carrousel 3D à 3 faces ; coach par palier ; anciens Pass enregistrés convertis (simple→Pass 1, max/plus→Pass 2). Les « puissances cibles » 2 000 / 6 000 sont affichées comme objectifs, pas comme Elo ; aucune limitation de force UCI n'est encore branchée.
+- Réglages : pseudo (validé), thème clair / sombre / système, mon Pass, historique des achats (vide), partage avec le vrai lien, confidentialité, conditions (textes de projet, à valider), suppression des données de l'appareil. Test : 15 / 15.
+- Historique malformé : n'entraîne plus d'erreur.
+Écrit mais NON testé / non branché : `supabase/schema.sql` (tables, RLS, fonctions `start_game`, `report_match`, `delete_account`) et `supabase/LISEZMOI.md`.
+Pas fait : connexion Google / OTP, synchronisation, validation serveur du quota et du Pass, paiements (Wave, Orange Money, Djamo), publicités AdMob / AdSense et vidéos récompensées, journalisation, limitation des connexions, tests de sécurité côté serveur. Ils exigent le projet Supabase, les comptes marchands et publicitaires.

@@ -21,7 +21,14 @@
   --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
   color-scheme:dark;
 }
+html[data-theme="light"]{--navy:#F6F4EC;--navy-2:#FFFFFF;--navy-3:#D5D0C0;--ivory:#14223B;--ivory-dim:#566176;--slate:#4D6A93;--sq-l:#E9E1CC;--gold:#E0A216;--gold-ink:#2A1C00;--good:#2E8B57;--bad:#C93C2B;color-scheme:light}
 *{box-sizing:border-box}
+.set-h{font:700 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.set-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.set-in{flex:1;min-width:140px;font:600 15px var(--f-body);padding:11px 12px;border-radius:10px;border:1px solid var(--navy-3);background:var(--navy);color:var(--ivory);min-height:44px}
+.set-in:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.dng{border-color:var(--bad);color:var(--bad)}
+.legal{white-space:pre-wrap;font-size:13px;line-height:1.55;max-height:55vh;overflow:auto;text-align:left}
 [hidden]{display:none!important}
 body{background:var(--navy);color:var(--ivory);font-family:var(--f-body);font-size:15px;line-height:1.5;
   padding-block:16px 92px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -313,7 +320,7 @@ ul.opp li{background:var(--navy);border-radius:9px;padding:8px 10px;display:grid
 .car:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #ps-list{display:grid;width:var(--w);margin:0 auto;transform-style:preserve-3d;transform:translateZ(calc(-1 * var(--r))) rotateY(var(--a,0deg));transition:transform .8s cubic-bezier(.2,.9,.25,1)}
 #ps-list.drag{transition:none}
-#ps-list .pcard{grid-area:1/1;transform:rotateY(calc(var(--i) * 90deg)) translateZ(var(--r));backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(160deg,var(--navy-2),var(--navy));opacity:.35;pointer-events:none;transition:opacity .5s,box-shadow .5s;align-content:start}
+#ps-list .pcard{grid-area:1/1;transform:rotateY(calc(var(--i) * var(--step,90deg))) translateZ(var(--r));backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(160deg,var(--navy-2),var(--navy));opacity:.35;pointer-events:none;transition:opacity .5s,box-shadow .5s;align-content:start}
 #ps-list .pcard.front{opacity:1;pointer-events:auto;box-shadow:0 14px 34px rgba(0,0,0,.45),0 0 0 1px rgba(212,175,90,.25)}
 .cnav{display:flex;align-items:center;justify-content:center;gap:10px}
 .cnav .btn{min-width:48px;font-size:22px;line-height:1;padding:8px 14px}
@@ -438,7 +445,7 @@ ol.alts{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}
 
   <section id="s-pass" hidden>
     <div style="display:grid;gap:14px">
-      <div><h2>Tarifs</h2><p class="muted">Ton Pass fixe la zone d'Elo où tes points comptent. Aucun compte à créer.</p></div>
+      <div><h2>Tarifs</h2><p class="muted">Ton Pass fixe la zone d'Elo où tes points comptent.</p></div>
       <div class="panel" id="ps-me"></div>
       <div class="car" id="ps-car" tabindex="0" role="group" aria-roledescription="carrousel" aria-label="Les quatre Pass. Glisse pour les faire tourner.">
         <div id="ps-list"></div>
@@ -461,10 +468,29 @@ ol.alts{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}
   </section>
 </div>
 
+<section id="s-set" hidden style="padding:16px max(16px,env(safe-area-inset-left)) 110px">
+  <div style="display:grid;gap:14px;max-width:640px;margin:0 auto">
+    <div><h2>Réglages</h2><p class="muted">Ton profil, le thème et ton Pass.</p></div>
+    <div class="panel"><p class="set-h">Profil</p>
+      <div class="set-row"><input class="set-in" id="set-pseudo" type="text" maxlength="20" autocomplete="nickname" aria-label="Pseudo" placeholder="Ton pseudo"><button type="button" class="btn pri" id="set-save">Enregistrer</button></div>
+      <p class="muted" id="set-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></div>
+    <div class="panel"><p class="set-h">Thème</p>
+      <div class="seg" id="set-theme"><button type="button" data-th="dark">Sombre</button><button type="button" data-th="light">Clair</button><button type="button" data-th="auto">Système</button></div></div>
+    <div class="panel"><p class="set-h">Mon Pass</p><p id="set-pass" style="margin:0 0 8px"></p>
+      <div class="set-row"><button type="button" class="btn pri" id="set-tarifs">Gérer mon Pass</button><button type="button" class="btn" id="set-buys">Historique des achats</button></div></div>
+    <div class="panel"><p class="set-h">Compte</p><p class="muted" id="set-acc" style="margin:0 0 8px"></p>
+      <div class="set-row"><button type="button" class="btn" id="set-login" disabled>Se connecter avec Google</button><button type="button" class="btn" id="set-logout" disabled>Se déconnecter</button></div></div>
+    <div class="panel"><p class="set-h">Application</p>
+      <div class="set-row"><button type="button" class="btn" id="set-share">Partager l'application</button><button type="button" class="btn" id="set-priv">Confidentialité</button><button type="button" class="btn" id="set-terms">Conditions d'utilisation</button></div></div>
+    <div class="panel"><p class="set-h">Données de cet appareil</p><p class="muted" style="font-size:13px;margin:0 0 8px">Efface l'historique, l'Elo, le compteur et le Pass enregistrés sur ce téléphone. Les données d'un compte en ligne ne sont pas concernées.</p>
+      <button type="button" class="btn dng" id="set-wipe">Supprimer les données de cet appareil</button></div>
+  </div>
+</section>
 <nav class="nav" id="nav" hidden aria-label="Navigation">
   <button type="button" id="t-play">Jouer</button>
   <button type="button" id="t-hist">Historique</button>
   <button type="button" id="t-pass">Tarifs</button>
+  <button type="button" id="t-set">Réglages</button>
 </nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="kingp" d="M46 4H54V12H62V20H54V28H46V20H38V12H46Z M50 30C34 30 26 42 30 54C32 60 38 64 42 66L38 100H62L58 66C62 64 68 60 70 54C74 42 66 30 50 30Z M32 100H68L72 108H28Z M24 108H76L80 122H20Z"/><clipPath id="kclip"><use href="#kingp"/></clipPath></defs></svg>
 <div class="ov" id="ov" hidden><canvas class="fxc" id="fx" aria-hidden="true"></canvas><div class="box" id="ov-box"></div></div>
@@ -1296,13 +1322,13 @@ function e2think(s,ms,maxD,hist){
 /* ===== Interface ===== */
 const $=s=>document.querySelector(s);
 const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-const SCREENS=['logo','clan','game','hist','pass'];
+const SCREENS=['logo','clan','game','hist','pass','set'];
 const LEVELS=['Facile','Moyen','Fort','Stockfish'];
 const KEY='vem_hist_v1';
 const OPEN={plan:true,tact:true,thr:true,strat:true};
 let G=null,level=1,manual=true,coachMode='learn',mem=[],logoTimer=null,histTimer=null,HC=[];
 
-function loadH(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))return v;}catch(e){}return mem.slice();}
+function loadH(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))return v.filter(r=>r&&typeof r==='object'&&Array.isArray(r.moves)&&typeof r.res==='string');}catch(e){}return mem.slice();}
 function saveH(a){mem=a;try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){}}
 const chip=(t,k)=>'<span class="chip'+(k?' gold':'')+'">'+t+'</span>';
 const tagHTML=tags=>tags.slice(0,4).map(t=>chip(t,KEYT.includes(t))).join('');
@@ -1314,6 +1340,8 @@ function show(name){
   $('#t-play').setAttribute('aria-current',(name==='clan'||name==='game')?'page':'false');
   $('#t-hist').setAttribute('aria-current',name==='hist'?'page':'false');
   $('#t-pass').setAttribute('aria-current',name==='pass'?'page':'false');
+  $('#t-set').setAttribute('aria-current',name==='set'?'page':'false');
+  if(name==='set')renderSet();
   if(name==='hist')renderHist();else stopHist();
   if(name==='pass'){if(!CARFLAG)CAR.first=true;CARFLAG=true;renderPass();}
   else CARFLAG=false;
@@ -1805,7 +1833,7 @@ function renderHist(){
   $('#h-stats').innerHTML=a.length?'<span class="chip">'+a.length+' partie'+(a.length>1?'s':'')+'</span><span class="chip good">'+w+' victoire'+(w>1?'s':'')+'</span><span class="chip">'+d+' nulle'+(d>1?'s':'')+'</span><span class="chip bad">'+l+' défaite'+(l>1?'s':'')+'</span>':'';
   renderProg(a);
   {const pr=ratingSeries(a);PS.elo=pr[pr.length-1].r;PS.n=a.length;}
-  $('#h-cum').innerHTML=cumHTML(a)+(a.length?(perk().prof?profileHTML(a):'<div class="panel"><p class="muted">Profil et habitudes : réservé au Pass Max et au-dessus. <button type="button" class="btn" data-lock="prof">Voir</button></p></div>'):'');
+  $('#h-cum').innerHTML=cumHTML(a)+(a.length?(perk().prof?profileHTML(a):'<div class="panel"><p class="muted">Profil et habitudes : réservé au Pass 2. <button type="button" class="btn" data-lock="prof">Voir</button></p></div>'):'');
   if(!a.length){
     HC=[];
     $('#h-list').innerHTML='<div class="panel empty"><h3 style="font-family:var(--f-display);letter-spacing:.06em">Aucun match joué</h3><p class="muted">Termine une partie et enregistre-la : elle apparaîtra ici avec un aperçu animé de tous tes coups.</p><button type="button" class="btn pri" id="h-go">Jouer une partie</button></div>';
@@ -2294,21 +2322,18 @@ function profileHTML(a){
 /* ===== Tarifs, Pass et quota ===== */
 const START_ELO=800,ELO_MIN=400,ELO_MAX=3600,FREE_DAILY=5;
 const PASSES=[
-  {id:'free',name:'Gratuit',price:0,min:400,max:1000,daily:FREE_DAILY,
+  {id:'free',name:'Gratuit',price:0,min:400,max:1000,daily:FREE_DAILY,ads:true,
     coach:{ms:.35,mpv:1,why:false,rep:false,ex:0,cum:[5],prof:false,comp:false,variants:false},
-    feats:[FREE_DAILY+' parties par jour','Elo compté jusqu\'à 1 000','Coach Stockfish : meilleur coup, flèche et évaluation (1 variante, calcul court)']},
-  {id:'simple',name:'Pass Simple',price:2000,min:400,max:1000,daily:0,
-    coach:{ms:.6,mpv:3,why:true,rep:true,ex:3,cum:[5,10],prof:false,comp:true,variants:true},
-    feats:['Parties illimitées','Zone Elo 400 – 1 000','Coach : 3 variantes, « pourquoi ce coup », rapport de partie','3 exercices, statistiques sur 5 et 10 parties','Mode Compétition contre Stockfish']},
-  {id:'max',name:'Pass Max',price:4000,min:1000,max:2000,daily:0,
-    coach:{ms:1,mpv:3,why:true,rep:true,ex:10,cum:[5,10,25],prof:true,comp:true,variants:true},
-    feats:['Parties illimitées','Zone Elo 1 000 – 2 000','Zone du Pass Simple incluse','Calcul plus profond du coach','10 exercices, statistiques jusqu\'à 25 parties, profil et habitudes']},
-  {id:'plus',name:'Pass Premium Plus',price:10000,min:2000,max:3600,daily:0,
+    feats:[FREE_DAILY+' parties par jour','Elo compté jusqu\'à 1 000','Coach Stockfish : meilleur coup, flèche et évaluation','Après 5 parties : 1 vidéo récompensée = 1 partie (bientôt)']},
+  {id:'p1',name:'Pass 1',price:2000,min:400,max:1200,daily:0,ads:true,
+    coach:{ms:.8,mpv:3,why:true,rep:true,ex:5,cum:[5,10],prof:false,comp:true,variants:true},
+    feats:['Parties illimitées','Zone Elo 400 – 1 200','Stockfish : puissance cible 2 000 (objectif, pas un Elo garanti)','Coach : 3 variantes, « pourquoi ce coup », rapport de partie','Historique et progression sauvegardés (avec compte)','1 publicité maximum par jour (bientôt)']},
+  {id:'p2',name:'Pass 2',price:6000,min:1200,max:3600,daily:0,ads:false,
     coach:{ms:1.4,mpv:5,why:true,rep:true,ex:20,cum:[5,10,25,50],prof:true,comp:true,variants:true},
-    feats:['Parties illimitées','Zone Elo 2 000 – 3 600','Zones Simple et Max incluses','Calcul le plus profond, 5 variantes','20 exercices, statistiques jusqu\'à 50 parties']}
+    feats:['Parties illimitées','Zone Elo 1 200 – 3 600','Stockfish : puissance cible 6 000 (objectif, pas un Elo garanti)','Calcul le plus profond, 5 variantes, analyse avancée','Historique complet, profil et habitudes','Aucune publicité']}
 ];
 const perk=()=>curPass().coach;
-const NEED={why:'Pass Simple',rep:'Pass Simple',ex:'Pass Simple',comp:'Pass Simple',variants:'Pass Simple',prof:'Pass Max',cum10:'Pass Simple',cum25:'Pass Max',cum50:'Pass Premium Plus'};
+const NEED={why:'Pass 1',rep:'Pass 1',ex:'Pass 1',comp:'Pass 1',variants:'Pass 1',prof:'Pass 2',cum10:'Pass 1',cum25:'Pass 2',cum50:'Pass 2'};
 function lockBox(f){
   const lab={why:'« Pourquoi ce coup ? »',rep:'Le rapport de partie',ex:'Les exercices',comp:'Le mode Compétition',variants:'Les variantes principales',prof:'Le profil et les habitudes',cum10:'Les statistiques sur 10 parties',cum25:'Les statistiques sur 25 parties',cum50:'Les statistiques sur 50 parties'}[f]||'Cette fonction';
   box('<h3 style="margin:0">Fonction réservée</h3><p class="muted">'+lab+' est disponible à partir du '+NEED[f]+'. Ton Pass actuel : '+curPass().name+'. Le Pass n\'ajoute jamais d\'Elo : il élargit seulement ce que Stockfish t\'apporte.</p><div class="btns"><button type="button" class="btn pri" data-a="topass">Voir les tarifs</button><button type="button" class="btn" data-a="close">Fermer</button></div>');
@@ -2318,14 +2343,15 @@ let pmem=null,qmem=null,oppElo=null;
 const PS={elo:START_ELO,n:0};
 const fmt=n=>n.toLocaleString('fr-FR');
 const zone=p=>fmt(p.min)+' – '+fmt(p.max);
-const passById=id=>PASSES.find(p=>p.id===id)||PASSES[0];
+const OLDID={simple:'p1',max:'p2',plus:'p2'};
+const passById=id=>PASSES.find(p=>p.id===(OLDID[id]||id))||PASSES[0];
 function curPass(){let id=pmem;try{id=localStorage.getItem(PKEY)||id;}catch(e){}return passById(id);}
 function setPass(id){
   pmem=id;try{localStorage.setItem(PKEY,id);}catch(e){}
   renderQuota();renderPass();
   if(G)render();
 }
-const recPass=elo=>PASSES.find(p=>p.id!=='free'&&p.max>elo)||PASSES[3];
+const recPass=elo=>PASSES.find(p=>p.id!=='free'&&p.max>elo)||PASSES[2];
 
 /* Quota : 5 parties gratuites par jour. Le compteur porte une somme de contrôle
    pour décourager une modification à la main ; une vraie protection demande un serveur. */
@@ -2358,7 +2384,7 @@ function limitBox(){
 function scaleHTML(elo){
   const pct=v=>(Math.min(ELO_MAX,Math.max(ELO_MIN,v))-ELO_MIN)/(ELO_MAX-ELO_MIN)*100;
   const bands=PASSES.slice(1).map((p,i)=>'<div class="band b'+i+'" style="left:'+pct(p.min).toFixed(2)+'%;width:'+(pct(p.max)-pct(p.min)).toFixed(2)+'%">'+p.name.replace('Pass ','')+'</div>').join('');
-  const ticks=[400,1000,2000,3600].map((v,i)=>'<span style="left:'+pct(v).toFixed(2)+'%;transform:translateX('+(i===0?0:i===3?-100:-50)+'%)">'+fmt(v)+'</span>').join('');
+  const ticks=[400,1200,3600].map((v,i)=>'<span style="left:'+pct(v).toFixed(2)+'%;transform:translateX('+(i===0?0:i===2?-100:-50)+'%)">'+fmt(v)+'</span>').join('');
   return '<div class="scale" role="img" aria-label="Ton Elo '+elo+' sur l\'échelle des Pass">'+bands+'<i class="mkr" style="left:'+pct(elo).toFixed(2)+'%"></i></div><div class="sticks">'+ticks+'</div>';
 }
 function passCard(p,cur,rec){
@@ -2369,11 +2395,11 @@ function passCard(p,cur,rec){
     +'<div class="pbadges">'+(on?chip('Actif',true):'')+(p.id===rec.id?chip('Conseillé pour toi'):'')+'</div></div>'
     +'<ul>'+p.feats.map(f=>'<li>'+f+'</li>').join('')+'</ul>'+btn+'</article>';
 }
-const CAR={a:0,first:true,idx:0,N:PASSES.length};
+const CAR={a:0,first:true,idx:0,N:PASSES.length,S:360/PASSES.length};
 function carApply(){
   const st=$('#ps-list');if(!st)return;
   st.style.setProperty('--a',CAR.a+'deg');
-  const n=CAR.N,idx=((Math.round(-CAR.a/90)%n)+n)%n;CAR.idx=idx;
+  const n=CAR.N,idx=((Math.round(-CAR.a/CAR.S)%n)+n)%n;CAR.idx=idx;
   [...st.children].forEach((c,i)=>{const f=i===idx;c.classList.toggle('front',f);c.toggleAttribute('inert',!f);c.setAttribute('aria-hidden',f?'false':'true');});
   [...$('#car-dots').children].forEach((b,i)=>b.setAttribute('aria-current',i===idx?'true':'false'));
   $('#car-lab').textContent=PASSES[idx].name+' · '+(PASSES[idx].price?fmt(PASSES[idx].price)+' FCFA':'gratuit')+' ('+(idx+1)+' sur '+n+')';
@@ -2384,12 +2410,12 @@ function carTo(a,slow){
   CAR.a=a;carApply();
 }
 function carRender(cur,rec){
-  const st=$('#ps-list');
+  const st=$('#ps-list');st.style.setProperty('--step',CAR.S+'deg');
   st.innerHTML=PASSES.map((p,i)=>passCard(p,cur,rec).replace('<article class="pcard','<article style="--i:'+i+'" class="pcard')).join('');
   $('#car-dots').innerHTML=PASSES.map((p,i)=>'<button type="button" data-i="'+i+'" aria-label="'+p.name+'"></button>').join('');
   if(CAR.first){                       // entrée sur l'écran : le cylindre fait un tour et s'arrête sur le Pass conseillé
     CAR.first=false;
-    const k=PASSES.findIndex(p=>p.id===rec.id),to=-(k<0?0:k)*90;
+    const k=PASSES.findIndex(p=>p.id===rec.id),to=-(k<0?0:k)*CAR.S;
     if(reduce){CAR.a=to;carApply();return;}
     st.classList.add('drag');CAR.a=to+360;carApply();
     void st.offsetWidth;
@@ -2409,21 +2435,21 @@ function carRender(cur,rec){
     CAR.a=d.a+dx*0.45;st.style.setProperty('--a',CAR.a+'deg');
   });
   const end=()=>{
-    if(d&&d.moved){sup=true;setTimeout(()=>{sup=false;},0);carTo(Math.round((CAR.a+d.v*140)/90)*90);}
+    if(d&&d.moved){sup=true;setTimeout(()=>{sup=false;},0);carTo(Math.round((CAR.a+d.v*140)/CAR.S)*CAR.S);}
     d=null;
   };
   car.addEventListener('pointerup',end);car.addEventListener('pointercancel',end);
   car.addEventListener('click',e=>{if(sup){e.stopPropagation();e.preventDefault();}},true);
   car.addEventListener('keydown',e=>{
-    if(e.key==='ArrowRight'){e.preventDefault();carTo(Math.round(CAR.a/90)*90-90);}
-    else if(e.key==='ArrowLeft'){e.preventDefault();carTo(Math.round(CAR.a/90)*90+90);}
+    if(e.key==='ArrowRight'){e.preventDefault();carTo(Math.round(CAR.a/CAR.S)*CAR.S-CAR.S);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();carTo(Math.round(CAR.a/CAR.S)*CAR.S+CAR.S);}
   });
-  $('#car-next').addEventListener('click',()=>carTo(Math.round(CAR.a/90)*90-90));
-  $('#car-prev').addEventListener('click',()=>carTo(Math.round(CAR.a/90)*90+90));
+  $('#car-next').addEventListener('click',()=>carTo(Math.round(CAR.a/CAR.S)*CAR.S-CAR.S));
+  $('#car-prev').addEventListener('click',()=>carTo(Math.round(CAR.a/CAR.S)*CAR.S+CAR.S));
   $('#car-dots').addEventListener('click',e=>{
     const b=e.target.closest('[data-i]');if(!b)return;
     const i=+b.dataset.i,n=CAR.N;let diff=i-CAR.idx;if(diff>n/2)diff-=n;if(diff<-n/2)diff+=n;
-    carTo(Math.round(CAR.a/90)*90-diff*90);
+    carTo(Math.round(CAR.a/CAR.S)*CAR.S-diff*CAR.S);
   });
 })();
 function renderPass(){
@@ -2460,6 +2486,65 @@ function askPass(id){
 $('#s-pass').addEventListener('click',e=>{const b=e.target.closest('[data-pass]');if(b)askPass(b.dataset.pass);});
 $('#sm-r').addEventListener('input',simUpdate);
 $('#t-pass').addEventListener('click',()=>show('pass'));
+/* ----- Réglages, thème, textes légaux ----- */
+const APP_URL='https://kodalixm.github.io/VICTOIRE-ET-MAT/';
+const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+function applyTheme(){
+  const t=lsGet('vem_theme_v1')||'dark';
+  const light=t==='light'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.setAttribute('data-theme',light?'light':'dark');
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',light?'#F6F4EC':'#12203A');
+}
+applyTheme();
+const LEGAL={
+priv:`POLITIQUE DE CONFIDENTIALITÉ (projet, à faire valider par le représentant légal)
+
+Aujourd'hui, VICTOIRE & MAT ne demande aucun compte. Ton pseudo, ton Elo, ton historique de parties, ton Pass et ton compteur de parties sont enregistrés uniquement sur ton appareil. Ils ne sont envoyés à aucun serveur.
+
+Le moteur Stockfish calcule sur ton appareil. Aucune partie n'est transmise.
+
+Quand les comptes en ligne seront activés, nous enregistrerons : identifiant, pseudo, adresse e-mail (via Google), Elo, Pass, compteur de parties, récompenses publicitaires validées, historique des parties, préférence de thème. Jamais ton mot de passe Gmail. Tu pourras supprimer ton compte et tes données.
+
+Publicités et paiements : pas encore actifs. Avant leur activation, cette page sera complétée (prestataires, consentement, règles pour les mineurs).
+
+Contact : à renseigner par le représentant légal.`,
+terms:`CONDITIONS D'UTILISATION (projet, à faire valider par le représentant légal)
+
+VICTOIRE & MAT est une application d'échecs avec un coach. L'Elo affiché est un repère interne du jeu, pas une valeur officielle. Les puissances « cibles » des Pass sont des objectifs, pas des niveaux Elo garantis.
+
+Les Pass sont vendus en FCFA (Pass 1 : 2 000, Pass 2 : 6 000). Le paiement en ligne n'est pas encore disponible : aucun Pass ne peut être acheté aujourd'hui. Les conditions de durée et de remboursement seront annoncées avant l'ouverture des paiements.
+
+Pas de triche : toute modification artificielle du compteur de parties ou du Pass peut conduire à la fermeture du compte.`
+};
+function legalBox(k,title){box('<h3 style="margin:0 0 8px">'+title+'</h3><div class="legal"></div><div class="btns" style="margin-top:10px"><button type="button" class="btn pri" data-a="close">Fermer</button></div>');const e=document.querySelector('#ov-box .legal');if(e)e.textContent=LEGAL[k];}
+function renderSet(){
+  $('#set-pseudo').value=lsGet('vem_pseudo_v1')||'';
+  const t=lsGet('vem_theme_v1')||'dark';
+  for(const b of $('#set-theme').children)b.setAttribute('aria-pressed',String(b.dataset.th===t));
+  const p=curPass();
+  $('#set-pass').textContent=p.name+(p.price?' · '+fmt(p.price)+' FCFA':' · '+FREE_DAILY+' parties par jour')+' · zone Elo '+zone(p);
+  $('#set-acc').textContent='Aucun compte connecté. La connexion Google et la synchronisation Android / site arrivent avec l\'ouverture du serveur.';
+}
+$('#t-set').addEventListener('click',()=>show('set'));
+$('#set-save').addEventListener('click',()=>{
+  const v=$('#set-pseudo').value.replace(/\s+/g,' ').trim();
+  if(v.length<2||v.length>20||!/^[\p{L}\p{N} _.\-']+$/u.test(v)){$('#set-msg').textContent='Pseudo de 2 à 20 caractères : lettres, chiffres, espace, _ . - \'.';return;}
+  lsSet('vem_pseudo_v1',v);$('#set-msg').textContent='Pseudo enregistré sur cet appareil.';
+});
+$('#set-theme').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;lsSet('vem_theme_v1',b.dataset.th);applyTheme();renderSet();});
+$('#set-tarifs').addEventListener('click',()=>show('pass'));
+$('#set-buys').addEventListener('click',()=>box('<h3 style="margin:0 0 8px">Historique des achats</h3><p class="muted">Aucun achat. Le paiement en ligne n\'est pas encore ouvert : aucun Pass n\'a été acheté.</p><div class="btns"><button type="button" class="btn pri" data-a="close">Fermer</button></div>'));
+$('#set-priv').addEventListener('click',()=>legalBox('priv','Confidentialité'));
+$('#set-terms').addEventListener('click',()=>legalBox('terms','Conditions d\'utilisation'));
+$('#set-share').addEventListener('click',async()=>{
+  const d={title:'VICTOIRE & MAT',text:'Joue aux échecs avec un coach Stockfish.',url:APP_URL};
+  try{if(navigator.share){await navigator.share(d);return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(APP_URL);$('#set-acc').textContent='Lien copié : '+APP_URL;}catch(e){box('<h3 style="margin:0 0 8px">Lien de l\'application</h3><p style="word-break:break-all">'+APP_URL+'</p><div class="btns"><button type="button" class="btn pri" data-a="close">Fermer</button></div>');}
+});
+$('#set-wipe').addEventListener('click',()=>box('<h3 style="margin:0 0 8px">Supprimer les données de cet appareil ?</h3><p class="muted">Historique, Elo, compteur de parties, pseudo et Pass de ce téléphone seront effacés. Cette action est définitive.</p><div class="btns"><button type="button" class="btn dng" id="wipe-ok">Oui, tout supprimer</button><button type="button" class="btn" data-a="close">Annuler</button></div>'));
+document.addEventListener('click',e=>{if(e.target.id==='wipe-ok'){try{['vem_hist_v1','vem_pass_v1','vem_quota_v1','vem_pseudo_v1','vem_elo_v1'].forEach(k=>localStorage.removeItem(k));}catch(x){}pmem=null;qmem=null;closeBox();location.reload();}});
+
 $('#opp-elo').addEventListener('input',e=>{const v=parseInt(e.target.value,10);oppElo=v>=100&&v<=ELO_MAX?v:null;});
 renderQuota();
 
