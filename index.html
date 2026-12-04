@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VICTOIRE & MAT">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icons/vem-icon.svg">
+<link rel="apple-touch-icon" href="./icons/vem-icon.svg">
 <title>VICTOIRE & MAT</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
 <style>
@@ -2681,6 +2689,15 @@ function startFX(th){
   FX={stop(){alive=false;cancelAnimationFrame(raf);ctx.clearRect(0,0,W,H);}};
 }
 $('#pv-seg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)previewResult(b.dataset.r);});
+</script>
+<script>
+/* Enregistrement PWA : le site reste utilisable même si le service worker échoue. */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+      .catch(err => console.warn("PWA : service worker non enregistré", err));
+  });
+}
 </script>
 </body>
 </html>
