@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VICTOIRE & MAT</title>
+<meta name="theme-color" content="#12203A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
 <style>
 /* Mise en page : écrans empilés, plateau carré pleine largeur, navigation basse fixe.
@@ -2673,6 +2677,7 @@ function startFX(th){
   FX={stop(){alive=false;cancelAnimationFrame(raf);ctx.clearRect(0,0,W,H);}};
 }
 $('#pv-seg').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)previewResult(b.dataset.r);});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}});}
 </script>
 </body>
 </html>
