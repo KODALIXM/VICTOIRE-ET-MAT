@@ -74,3 +74,10 @@ Note du 4 décembre 2026 (documentation officielle du paquet) : le `.js` attend 
 - Pass Premium Plus : 5 variantes, calcul le plus profond, 20 exercices, stats jusqu'à 50.
 - Une fonction verrouillée affiche le Pass requis. Le Pass n'ajoute jamais d'Elo. Aucun changement de prix ni de paiement.
 - Test par Pass : 36 / 36 (faux moteur UCI) ; suites précédentes inchangées. Le vrai Stockfish reste à vérifier sur appareil (« Tester Stockfish », fichiers dans `engine/`).
+
+## 4 décembre 2026 — Vraie application et publication gratuite (branche `tarifs-elo`)
+
+- **Application installable (PWA)** : `manifest.webmanifest`, icônes 192/512 (dont masquables), `sw.js` (hors ligne après la première visite ; page en réseau d'abord, moteur et icônes en cache).
+- **Publication gratuite** : workflow `.github/workflows/pages.yml` (GitHub Pages). Il télécharge Stockfish 19.0.1 depuis npm pendant la publication et le place dans `engine/` : le moteur est alors sur ton propre site, la méthode documentée.
+- **À faire une fois par toi** (je n'ai pas le droit de régler Pages depuis ici) : Settings → Pages → Source « GitHub Actions » ; Settings → Environments → github-pages → Deployment branches → ajouter `tarifs-elo` ; puis Actions → « Publier le site » → Run workflow.
+- Non vérifié : le workflow n'a pas encore tourné ; le vrai Stockfish n'a jamais été exécuté par moi ; l'installation sur un vrai téléphone n'est pas testée. `main` n'est pas touchée.
