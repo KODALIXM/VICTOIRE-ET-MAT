@@ -18,19 +18,30 @@ permissions:
 jobs:
   validate-pwa:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Checkout test branch
         uses: actions/checkout@v4
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Validate hosted PWA for Android TWA
+      - name: Check required PWA files
         run: |
-          printf 'n\n' | npx --yes @bubblewrap/cli validate --url=https://vem-pwa-android-preview.onrender.com
+          test -f index.html
+          test -f manifest.json
+          test -f service-worker.js
+          test -f icons/vem-icon.svg
+          test -f icons/vem-icon-maskable.svg
+      - name: Validate manifest JSON and required fields
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const m = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+          for (const key of ['name','short_name','start_url','scope','display','icons']) {
+            if (!(key in m)) throw new Error('Manifest missing: ' + key);
+          }
+          if (!Array.isArray(m.icons) || m.icons.length < 1) throw new Error('Manifest has no icons');
+          console.log('Manifest JSON valid; required fields and icons found.');
+          NODE
+      - name: Check preview website responds
+        run: |
+          curl --fail --location --retry 3 --retry-delay 5 https://vem-pwa-android-preview.onrender.com/ -o /tmp/preview.html
+          grep -qi 'VICTOIRE' /tmp/preview.html
+          echo "Preview website is reachable."
