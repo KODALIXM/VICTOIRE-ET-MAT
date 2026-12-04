@@ -2,6 +2,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
+        android:icon="@drawable/ic_vem"
         android:usesCleartextTraffic="false"
         android:label="VICTOIRE &amp; MAT"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
