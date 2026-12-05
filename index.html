@@ -23,6 +23,12 @@
 }
 html[data-theme="light"]{--navy:#F6F4EC;--navy-2:#FFFFFF;--navy-3:#D5D0C0;--ivory:#14223B;--ivory-dim:#566176;--slate:#4D6A93;--sq-l:#E9E1CC;--gold:#E0A216;--gold-ink:#2A1C00;--good:#2E8B57;--bad:#C93C2B;color-scheme:light}
 *{box-sizing:border-box}
+#appbar{display:flex;align-items:center;justify-content:space-between;padding:6px max(14px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+#appbar[hidden]{display:none}
+.ab-t{font:700 13px var(--f-body);letter-spacing:.14em;color:var(--ivory-dim)}.ab-t i{color:var(--gold);font-style:normal}
+#ab-set{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--navy-3);background:var(--navy-2);color:var(--ivory);cursor:pointer}
+#ab-set[aria-current=page]{border-color:var(--gold);color:var(--gold)}
+#ab-set:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .set-h{font:700 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
 .set-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .set-in{flex:1;min-width:140px;font:600 15px var(--f-body);padding:11px 12px;border-radius:10px;border:1px solid var(--navy-3);background:var(--navy);color:var(--ivory);min-height:44px}
@@ -358,7 +364,11 @@ ol.alts{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}
 
 
 <div class="app">
-  <section id="s-logo" hidden>
+  <header id="appbar" hidden>
+  <span class="ab-t">VICTOIRE <i>&amp;</i> MAT</span>
+  <button type="button" id="ab-set" aria-label="Ouvrir les réglages" title="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.4a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a1.9 1.9 0 1 1-3.8 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a1.9 1.9 0 1 1 0-3.8h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a1.9 1.9 0 1 1 3.8 0v.1a1.6 1.6 0 0 0 1 1.5h0a1.6 1.6 0 0 0 1.8-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a1.9 1.9 0 1 1 0 3.8h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
+</header>
+<section id="s-logo" hidden>
     <div class="logo-wrap">
       <svg class="logo-svg" viewBox="0 0 200 190" role="img" aria-label="Logo VICTOIRE et MAT : un roi couronné">
         <path class="lp" pathLength="1" d="M100 14V40M89 26H111"/>
@@ -478,8 +488,7 @@ ol.alts{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}
       <div class="seg" id="set-theme"><button type="button" data-th="dark">Sombre</button><button type="button" data-th="light">Clair</button><button type="button" data-th="auto">Système</button></div></div>
     <div class="panel"><p class="set-h">Mon Pass</p><p id="set-pass" style="margin:0 0 8px"></p>
       <div class="set-row"><button type="button" class="btn pri" id="set-tarifs">Gérer mon Pass</button><button type="button" class="btn" id="set-buys">Historique des achats</button></div></div>
-    <div class="panel"><p class="set-h">Compte</p><p class="muted" id="set-acc" style="margin:0 0 8px"></p>
-      <div class="set-row"><button type="button" class="btn" id="set-login" disabled>Se connecter avec Google</button><button type="button" class="btn" id="set-logout" disabled>Se déconnecter</button></div></div>
+    <div class="panel"><p class="set-h">Compte</p><div id="acc-box"></div></div>
     <div class="panel"><p class="set-h">Application</p>
       <div class="set-row"><button type="button" class="btn" id="set-share">Partager l'application</button><button type="button" class="btn" id="set-priv">Confidentialité</button><button type="button" class="btn" id="set-terms">Conditions d'utilisation</button></div></div>
     <div class="panel"><p class="set-h">Données de cet appareil</p><p class="muted" style="font-size:13px;margin:0 0 8px">Efface l'historique, l'Elo, le compteur et le Pass enregistrés sur ce téléphone. Les données d'un compte en ligne ne sont pas concernées.</p>
@@ -490,7 +499,6 @@ ol.alts{margin:6px 0 0;padding-left:20px;display:grid;gap:8px}
   <button type="button" id="t-play">Jouer</button>
   <button type="button" id="t-hist">Historique</button>
   <button type="button" id="t-pass">Tarifs</button>
-  <button type="button" id="t-set">Réglages</button>
 </nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="kingp" d="M46 4H54V12H62V20H54V28H46V20H38V12H46Z M50 30C34 30 26 42 30 54C32 60 38 64 42 66L38 100H62L58 66C62 64 68 60 70 54C74 42 66 30 50 30Z M32 100H68L72 108H28Z M24 108H76L80 122H20Z"/><clipPath id="kclip"><use href="#kingp"/></clipPath></defs></svg>
 <div class="ov" id="ov" hidden><canvas class="fxc" id="fx" aria-hidden="true"></canvas><div class="box" id="ov-box"></div></div>
@@ -1340,7 +1348,8 @@ function show(name){
   $('#t-play').setAttribute('aria-current',(name==='clan'||name==='game')?'page':'false');
   $('#t-hist').setAttribute('aria-current',name==='hist'?'page':'false');
   $('#t-pass').setAttribute('aria-current',name==='pass'?'page':'false');
-  $('#t-set').setAttribute('aria-current',name==='set'?'page':'false');
+  $('#ab-set').setAttribute('aria-current',name==='set'?'page':'false');
+  $('#appbar').hidden=name==='logo';
   if(name==='set')renderSet();
   if(name==='hist')renderHist();else stopHist();
   if(name==='pass'){if(!CARFLAG)CAR.first=true;CARFLAG=true;renderPass();}
@@ -1440,7 +1449,7 @@ function weakFromEngine(g,co){
   else if(loss>=150&&g.prevSc<90000)g.weak={text:'Ce coup te coûte environ '+(loss/100).toFixed(1).replace('.',',')+' pion d\'avantage (calcul Stockfish).'};
   if(g.weak){g.st.wk++;render();}
 }
-function curElo(){const a=ratingSeries(loadH());return a[a.length-1].r;}
+function curElo(){if(ACC.profile&&ACC.profile.elo>0)return ACC.profile.elo;const a=ratingSeries(loadH());return a[a.length-1].r;}
 /* Le coup du répertoire n'est retenu que si Stockfish le juge à moins de 0,4 pion du meilleur coup. */
 function applyBook(co,s,r){
   const bk=bookPick(s,curElo(),loadH());if(!bk)return;
@@ -1793,7 +1802,9 @@ function saveGame(){
     const rec={id:Date.now(),ts:Date.now(),side:g.user,level:g.level,man:g.manual,res:g.over.res,kind:g.over.kind,
       mv:g.st.mv,wk:g.st.wk,oe:g.oe||null,cap:curPass().max,dur:Date.now()-g.t0,open:openingOf(statesOf(g)),cmode:g.cmode||'learn',
       moves:g.moves.map(m=>({f:m.f,t:m.t,pc:m.pc,ep:m.ep,cs:m.cs,dbl:m.dbl})),txt:g.moves.map(m=>m.txt)};
+    if(ACC.sess)rec.acc=true;
     const a=loadH();a.unshift(rec);saveH(a.slice(0,100));
+    if(ACC.sess)accReport(rec).then(r=>{if(r&&G===null)renderQuota();});
   }
   G=null;closeBox();show('hist');
 }
@@ -1858,6 +1869,7 @@ $('#ov-box').addEventListener('click',e=>{
   else if(a==='fixopp')fixOpp();
   else if(a==='save')saveGame();
   else if(a==='close')closeBox();
+  else if(a==='toset'){closeBox();show('set');}
   else if(a==='promo'){const m=G.pending;closeBox();if(m)playMove({f:m.f,t:m.t,cap:m.cap,pc:b.dataset.p});}
   else if(a==='agree'){G.over={kind:'agree',res:'draw'};saveGame();}
   else if(a==='resign'){G.over={kind:'resign',res:'win'};saveGame();}
@@ -2345,7 +2357,9 @@ const fmt=n=>n.toLocaleString('fr-FR');
 const zone=p=>fmt(p.min)+' – '+fmt(p.max);
 const OLDID={simple:'p1',max:'p2',plus:'p2'};
 const passById=id=>PASSES.find(p=>p.id===(OLDID[id]||id))||PASSES[0];
-function curPass(){let id=pmem;try{id=localStorage.getItem(PKEY)||id;}catch(e){}return passById(id);}
+/* Le Pass vient du serveur quand on est connecté. Sans compte : toujours Gratuit (le stockage de l'appareil n'est plus lu, il se falsifiait). */
+const ACC={sess:null,profile:null,left:null,step:'mail',mail:'',msg:'',busy:false};
+function curPass(){return ACC.profile?passById(ACC.profile.pass):passById(pmem);}
 function setPass(id){
   pmem=id;try{localStorage.setItem(PKEY,id);}catch(e){}
   renderQuota();renderPass();
@@ -2368,12 +2382,14 @@ function qLoad(){
 function qSave(d,n){const q={d,n,k:qSum(d,n)};qmem=q;try{localStorage.setItem(QKEY,JSON.stringify(q));}catch(e){}}
 function quotaLeft(){const p=curPass();return p.daily?Math.max(0,p.daily-qLoad().n):Infinity;}
 function useGame(){
+  if(ACC.sess)return true;   // connecté : le serveur compte (voir acctStart)
   const p=curPass();if(!p.daily)return true;
   const q=qLoad();if(q.n>=p.daily)return false;
   qSave(q.d,q.n+1);return true;
 }
 function renderQuota(){
   const p=curPass();
+  if(ACC.sess&&p.daily){$('#quota').innerHTML=chip('Parties gratuites aujourd\'hui : '+(ACC.left==null?'…':ACC.left)+' / '+p.daily,true);return;}
   $('#quota').innerHTML=p.daily?chip('Parties gratuites aujourd\'hui : '+quotaLeft()+' / '+p.daily,true):chip(p.name+' · parties illimitées',true);
 }
 function limitBox(){
@@ -2478,10 +2494,10 @@ function simUpdate(){
 }
 function askPass(id){
   const p=passById(id);
-  box('<h3>'+p.name+'</h3><p class="muted">'+(p.id==='free'
-    ?'Tu repasses à '+FREE_DAILY+' parties par jour, avec l\'Elo compté jusqu\'à '+fmt(p.max)+'.'
-    :'Prix : '+fmt(p.price)+' FCFA. Le paiement mobile n\'est pas encore branché : le Pass s\'active pour l\'instant sur cet appareil, sans compte ni inscription.')
-    +'</p><div class="btns"><button type="button" class="btn pri" data-a="setpass" data-p="'+p.id+'">'+(p.id==='free'?'Revenir au Gratuit':'Activer ce Pass')+'</button><button type="button" class="btn" data-a="close">Annuler</button></div>');
+  if(p.id==='free'){
+    box('<h3>Gratuit</h3><p class="muted">Tu repasses à '+FREE_DAILY+' parties par jour, avec l\'Elo compté jusqu\'à '+fmt(p.max)+'.</p><div class="btns"><button type="button" class="btn pri" data-a="setpass" data-p="free">Revenir au Gratuit</button><button type="button" class="btn" data-a="close">Fermer</button></div>');return;
+  }
+  box('<h3>'+p.name+' · '+fmt(p.price)+' FCFA</h3><p class="muted">Le paiement en ligne (Wave, Orange Money, Djamo) n\'est pas encore ouvert : aucun Pass ne peut être activé pour l\'instant. Il s\'activera uniquement après confirmation réelle du paiement par le serveur, sur ton compte.</p><div class="btns">'+(ACC.sess?'':'<button type="button" class="btn pri" data-a="toset">Créer mon compte</button>')+'<button type="button" class="btn'+(ACC.sess?' pri':'')+'" data-a="close">Fermer</button></div>');
 }
 $('#s-pass').addEventListener('click',e=>{const b=e.target.closest('[data-pass]');if(b)askPass(b.dataset.pass);});
 $('#sm-r').addEventListener('input',simUpdate);
@@ -2524,24 +2540,167 @@ function renderSet(){
   for(const b of $('#set-theme').children)b.setAttribute('aria-pressed',String(b.dataset.th===t));
   const p=curPass();
   $('#set-pass').textContent=p.name+(p.price?' · '+fmt(p.price)+' FCFA':' · '+FREE_DAILY+' parties par jour')+' · zone Elo '+zone(p);
-  $('#set-acc').textContent='Aucun compte connecté. La connexion Google et la synchronisation Android / site arrivent avec l\'ouverture du serveur.';
+  renderAcc();
 }
-$('#t-set').addEventListener('click',()=>show('set'));
+$('#ab-set').addEventListener('click',()=>show('set'));
+
+/* ----- Comptes et synchronisation (Supabase : appels REST directs, clé publique uniquement) ----- */
+const SB={url:'https://qqqhuhewreneyyoipbax.supabase.co',key:'sb_publishable_ehNekmT04CJlYk-WeCZLHA_18kLzZss'};
+const SKEY='vem_sess_v1';
+function sessLoad(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');return s&&s.at&&s.rt&&s.uid?s:null;}catch(e){return null;}}
+function sessSave(s){ACC.sess=s;try{if(s)localStorage.setItem(SKEY,JSON.stringify(s));else localStorage.removeItem(SKEY);}catch(e){}}
+async function sbFetch(path,o){
+  o=o||{};const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  const hd={'apikey':SB.key,'Content-Type':'application/json'};
+  if(o.token)hd.Authorization='Bearer '+o.token;
+  try{
+    const r=await fetch(SB.url+path,{method:o.method||'POST',headers:hd,body:o.body?JSON.stringify(o.body):undefined,signal:c.signal});
+    let d=null;try{d=await r.json();}catch(e){}
+    return {ok:r.ok,status:r.status,data:d};
+  }catch(e){return {ok:false,status:0,data:null};}
+  finally{clearTimeout(t);}
+}
+async function accToken(){
+  const s=ACC.sess;if(!s)return null;
+  if(s.exp-60>Date.now()/1000)return s.at;
+  const r=await sbFetch('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:s.rt}});
+  if(r.ok&&r.data&&r.data.access_token){sessSave({at:r.data.access_token,rt:r.data.refresh_token,exp:Math.floor(Date.now()/1000)+(r.data.expires_in||3600),uid:s.uid,email:s.email});return ACC.sess.at;}
+  if(r.status===400||r.status===401||r.status===403){sessSave(null);ACC.profile=null;ACC.left=null;renderAcc();renderQuota();}
+  return null;
+}
+async function accRpc(fn,args){
+  const t=await accToken();if(!t)return {ok:false,status:0,data:null};
+  return sbFetch('/rest/v1/rpc/'+fn,{token:t,body:args||{}});
+}
+async function accGet(q){
+  const t=await accToken();if(!t)return {ok:false,status:0,data:null};
+  return sbFetch('/rest/v1/'+q,{method:'GET',token:t});
+}
+const utcDay=()=>new Date().toISOString().slice(0,10);
+async function accPull(){
+  if(!ACC.sess)return false;
+  const [p,u,m]=await Promise.all([accGet('profiles?select=pseudo,elo,games_played,pass&limit=1'),accGet('daily_usage?select=games,rewards&day=eq.'+utcDay()),accGet('matches?select=client_id,record&order=played_at.desc&limit=100')]);
+  if(!p.ok||!Array.isArray(p.data)||!p.data[0])return false;
+  ACC.profile=p.data[0];
+  const used=u.ok&&Array.isArray(u.data)&&u.data[0]?u.data[0]:{games:0,rewards:0};
+  ACC.left=Math.max(0,FREE_DAILY+used.rewards-used.games);
+  if(ACC.profile.pseudo)lsSet('vem_pseudo_v1',ACC.profile.pseudo);
+  if(m.ok&&Array.isArray(m.data)){
+    const srv=m.data.filter(x=>x.record&&Array.isArray(x.record.moves)&&typeof x.record.res==='string').map(x=>Object.assign({},x.record,{srv:true}));
+    const ids=new Set(srv.map(r=>r.id));
+    const merged=srv.concat(loadH().filter(r=>!ids.has(r.id))).sort((a,b)=>b.ts-a.ts).slice(0,100);
+    saveH(merged);
+  }
+  renderQuota();renderAcc();accFlush();
+  return true;
+}
+/* Parties jouées connecté mais pas encore remontées (hors ligne) : renvoyées à la prochaine occasion. */
+async function accFlush(){
+  if(!ACC.sess||ACC.flushing)return;ACC.flushing=true;
+  try{for(const r of loadH().filter(x=>x.acc&&!x.srv).reverse())await accReport(r,true);}finally{ACC.flushing=false;}
+}
+async function accReport(rec,silent){
+  const opp=Math.min(3600,Math.max(400,Math.round(oppR(curElo(),rec.man,rec.level,rec.oe))));
+  const r=await accRpc('report_match',{res:rec.res,opp,mv:rec.moves,opening:rec.open||null,rec,cid:rec.id});
+  if(r.ok&&r.data){
+    const a=loadH();const x=a.find(y=>y.id===rec.id);if(x){x.srv=true;saveH(a);}
+    if(ACC.profile){ACC.profile.elo=r.data.elo;ACC.profile.games_played=(ACC.profile.games_played||0)+(r.data.dup?0:1);}
+    return r.data;
+  }
+  return null;
+}
+async function acctStart(){   // connecté : le serveur compte la partie
+  const r=await accRpc('start_game');
+  if(r.ok&&r.data){ACC.left=r.data.left;renderQuota();return !!r.data.ok;}
+  if(r.status===0)return useLocalFallback();   // hors ligne : compteur local
+  return false;
+}
+function useLocalFallback(){const s=ACC.sess;ACC.sess=null;const ok=useGame();ACC.sess=s;return ok;}
+const startGameLocal=startGame;
+startGame=function(user){
+  if(!ACC.sess)return startGameLocal(user);
+  acctStart().then(ok=>{if(ok)startGameLocal(user);else limitBox();});
+};
+function accErr(r){
+  if(r.status===0)return 'Pas de connexion à Internet.';
+  if(r.status===429)return 'Trop de tentatives. Réessaie dans quelques minutes.';
+  const m=(r.data&&(r.data.msg||r.data.message||r.data.error_description))||'';
+  if(/expired|invalid/i.test(m))return 'Code invalide ou expiré.';
+  return 'Échec ('+r.status+'). Réessaie.';
+}
+function renderAcc(){
+  const b=$('#acc-box');if(!b)return;
+  if(ACC.sess){
+    const p=ACC.profile,e=document.createElement('div');
+    e.innerHTML='<p style="margin:0 0 4px"><b class="a-mail"></b></p><p class="muted" style="margin:0 0 8px;font-size:13px" id="a-info"></p><div class="set-row"><button type="button" class="btn" id="acc-out">Se déconnecter</button><button type="button" class="btn dng" id="acc-del">Supprimer mon compte</button></div>';
+    e.querySelector('.a-mail').textContent=ACC.sess.email;
+    e.querySelector('#a-info').textContent=p?('Elo '+p.elo+' · '+passById(p.pass).name+' · '+p.games_played+' parties synchronisées'):'Synchronisation…';
+    b.replaceChildren(e);return;
+  }
+  b.innerHTML='<p class="muted" style="margin:0 0 8px;font-size:13px">Crée un compte pour sauvegarder ta progression et la retrouver sur un autre téléphone ou sur le site. Un code à 6 chiffres t\'est envoyé par e-mail ; aucun mot de passe.</p>'
+   +'<div class="set-row"><input class="set-in" id="acc-mail" type="email" autocomplete="email" inputmode="email" placeholder="ton@email.com" aria-label="Adresse e-mail"><button type="button" class="btn pri" id="acc-send">Recevoir un code</button></div>'
+   +(ACC.step==='code'?'<div class="set-row" style="margin-top:8px"><input class="set-in" id="acc-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Code reçu" aria-label="Code reçu par e-mail"><button type="button" class="btn pri" id="acc-ok">Valider</button></div>':'')
+   +'<p class="muted" id="acc-msg" role="status" style="font-size:13px;margin:8px 0 0;min-height:1.2em"></p>'
+   +'<div class="set-row" style="margin-top:6px"><button type="button" class="btn" disabled title="Bientôt">Google : bientôt</button></div>';
+  $('#acc-mail').value=ACC.mail;$('#acc-msg').textContent=ACC.msg;
+}
+document.addEventListener('click',async e=>{
+  const id=e.target.id;
+  if(id==='acc-send'){
+    const m=$('#acc-mail').value.trim().toLowerCase();ACC.mail=m;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){ACC.msg='Adresse e-mail invalide.';return renderAcc();}
+    if(ACC.busy)return;ACC.busy=true;ACC.msg='Envoi du code…';renderAcc();
+    const r=await sbFetch('/auth/v1/otp',{body:{email:m,create_user:true}});ACC.busy=false;
+    if(r.ok){ACC.step='code';ACC.msg='Code envoyé à '+m+'. Regarde aussi dans les courriers indésirables.';}else ACC.msg=accErr(r);
+    renderAcc();
+  }else if(id==='acc-ok'){
+    const c=$('#acc-code').value.replace(/\s/g,'');
+    if(!/^\d{6,8}$/.test(c)){ACC.msg='Entre le code reçu (6 chiffres).';return renderAcc();}
+    if(ACC.busy)return;ACC.busy=true;ACC.msg='Vérification…';renderAcc();
+    const r=await sbFetch('/auth/v1/verify',{body:{type:'email',email:ACC.mail,token:c}});ACC.busy=false;
+    if(r.ok&&r.data&&r.data.access_token){
+      sessSave({at:r.data.access_token,rt:r.data.refresh_token,exp:Math.floor(Date.now()/1000)+(r.data.expires_in||3600),uid:r.data.user.id,email:r.data.user.email||ACC.mail});
+      ACC.step='mail';ACC.msg='';renderAcc();renderQuota();await accPull();if(G)render();
+    }else{ACC.msg=accErr(r);renderAcc();}
+  }else if(id==='acc-out'){
+    const t=ACC.sess&&ACC.sess.at;if(t)sbFetch('/auth/v1/logout',{token:t});
+    sessSave(null);ACC.profile=null;ACC.left=null;ACC.step='mail';renderAcc();renderQuota();renderPass();
+  }else if(id==='acc-del'){
+    box('<h3 style="margin:0 0 8px">Supprimer ton compte ?</h3><p class="muted">Ton compte et toutes tes données en ligne (Elo, historique, Pass) seront supprimés définitivement. Cette action est irréversible.</p><div class="btns"><button type="button" class="btn dng" id="acc-del-ok">Oui, supprimer</button><button type="button" class="btn pri" data-a="close">Annuler</button></div>');
+  }else if(id==='acc-del-ok'){
+    const r=await accRpc('delete_account');
+    if(r.ok){sessSave(null);ACC.profile=null;ACC.left=null;closeBox();renderAcc();renderQuota();box('<h3>Compte supprimé</h3><p class="muted">Ton compte en ligne a été supprimé.</p><div class="btns"><button type="button" class="btn pri" data-a="close">Fermer</button></div>');}
+    else box('<h3>Suppression impossible</h3><p class="muted">'+(r.status===0?'Pas de connexion à Internet.':'Le serveur a refusé. Réessaie.')+'</p><div class="btns"><button type="button" class="btn pri" data-a="close">Fermer</button></div>');
+  }
+});
+ACC.sess=sessLoad();
+if(ACC.sess)accPull();
+
 $('#set-save').addEventListener('click',()=>{
   const v=$('#set-pseudo').value.replace(/\s+/g,' ').trim();
   if(v.length<2||v.length>20||!/^[\p{L}\p{N} _.\-']+$/u.test(v)){$('#set-msg').textContent='Pseudo de 2 à 20 caractères : lettres, chiffres, espace, _ . - \'.';return;}
-  lsSet('vem_pseudo_v1',v);$('#set-msg').textContent='Pseudo enregistré sur cet appareil.';
+  lsSet('vem_pseudo_v1',v);$('#set-msg').textContent=ACC.sess?'Pseudo enregistré…':'Pseudo enregistré sur cet appareil.';
+  if(ACC.sess)accRpc('set_pseudo',{v}).then(r=>{$('#set-msg').textContent=r.ok?'Pseudo enregistré sur ton compte.':'Pseudo gardé sur cet appareil ; le compte n\'a pas répondu.';if(r.ok&&ACC.profile)ACC.profile.pseudo=v;});
 });
 $('#set-theme').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;lsSet('vem_theme_v1',b.dataset.th);applyTheme();renderSet();});
 $('#set-tarifs').addEventListener('click',()=>show('pass'));
 $('#set-buys').addEventListener('click',()=>box('<h3 style="margin:0 0 8px">Historique des achats</h3><p class="muted">Aucun achat. Le paiement en ligne n\'est pas encore ouvert : aucun Pass n\'a été acheté.</p><div class="btns"><button type="button" class="btn pri" data-a="close">Fermer</button></div>'));
 $('#set-priv').addEventListener('click',()=>legalBox('priv','Confidentialité'));
 $('#set-terms').addEventListener('click',()=>legalBox('terms','Conditions d\'utilisation'));
-$('#set-share').addEventListener('click',async()=>{
-  const d={title:'VICTOIRE & MAT',text:'Joue aux échecs avec un coach Stockfish.',url:APP_URL};
-  try{if(navigator.share){await navigator.share(d);return;}}catch(e){if(e&&e.name==='AbortError')return;}
-  try{await navigator.clipboard.writeText(APP_URL);$('#set-acc').textContent='Lien copié : '+APP_URL;}catch(e){box('<h3 style="margin:0 0 8px">Lien de l\'application</h3><p style="word-break:break-all">'+APP_URL+'</p><div class="btns"><button type="button" class="btn pri" data-a="close">Fermer</button></div>');}
+function shareBox(){
+  box('<h3 style="margin:0 0 8px">Partager l\'application</h3><p class="muted" style="margin:0 0 8px">Copie ce lien et colle-le dans un message.</p><input class="set-in" id="share-url" type="text" readonly value="'+APP_URL+'" aria-label="Lien de l\'application" style="width:100%"><p class="muted" id="share-msg" role="status" style="font-size:13px;margin:8px 0 0;min-height:1.2em"></p><div class="btns" style="margin-top:8px"><button type="button" class="btn pri" id="share-copy">Copier le lien</button>'+(navigator.share?'<button type="button" class="btn" id="share-sys">Partager…</button>':'')+'<button type="button" class="btn" data-a="close">Fermer</button></div>');
+  const inp=$('#share-url');if(inp){inp.focus();inp.select();}
+}
+document.addEventListener('click',async e=>{
+  if(e.target.id==='share-copy'){
+    const inp=$('#share-url'),m=$('#share-msg');
+    try{await navigator.clipboard.writeText(APP_URL);m.textContent='Lien copié.';}
+    catch(x){try{inp.focus();inp.select();inp.setSelectionRange(0,APP_URL.length);const ok=document.execCommand&&document.execCommand('copy');m.textContent=ok?'Lien copié.':'Sélectionné : appuie longuement puis « Copier ».';}catch(y){m.textContent='Sélectionné : appuie longuement puis « Copier ».';}}
+  }else if(e.target.id==='share-sys'){
+    try{await navigator.share({title:'VICTOIRE & MAT',text:'Joue aux échecs avec un coach Stockfish.',url:APP_URL});}catch(x){}
+  }
 });
+$('#set-share').addEventListener('click',shareBox);
 $('#set-wipe').addEventListener('click',()=>box('<h3 style="margin:0 0 8px">Supprimer les données de cet appareil ?</h3><p class="muted">Historique, Elo, compteur de parties, pseudo et Pass de ce téléphone seront effacés. Cette action est définitive.</p><div class="btns"><button type="button" class="btn dng" id="wipe-ok">Oui, tout supprimer</button><button type="button" class="btn" data-a="close">Annuler</button></div>'));
 document.addEventListener('click',e=>{if(e.target.id==='wipe-ok'){try{['vem_hist_v1','vem_pass_v1','vem_quota_v1','vem_pseudo_v1','vem_elo_v1'].forEach(k=>localStorage.removeItem(k));}catch(x){}pmem=null;qmem=null;closeBox();location.reload();}});
 

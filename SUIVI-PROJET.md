@@ -110,3 +110,17 @@ Fait et testé (navigateur) :
 - Historique malformé : n'entraîne plus d'erreur.
 Écrit mais NON testé / non branché : `supabase/schema.sql` (tables, RLS, fonctions `start_game`, `report_match`, `delete_account`) et `supabase/LISEZMOI.md`.
 Pas fait : connexion Google / OTP, synchronisation, validation serveur du quota et du Pass, paiements (Wave, Orange Money, Djamo), publicités AdMob / AdSense et vidéos récompensées, journalisation, limitation des connexions, tests de sécurité côté serveur. Ils exigent le projet Supabase, les comptes marchands et publicitaires.
+
+## 5 décembre 2026 — Comptes réels (branche `maj-plateforme`, NON fusionnée)
+Fait :
+- **Projet Supabase créé** (« victoire-et-mat ») et **base appliquée** ; tests de sécurité réels sur la base (voir `supabase/LISEZMOI.md`).
+- **Bouton Réglages (engrenage) en haut** de tous les écrans ; l'onglet Réglages du bas est retiré.
+- **Partage** : fenêtre avec le lien réel dans un champ sélectionnable, « Copier le lien » et « Partager… » (si le téléphone le propose).
+- **Compte par code e-mail** (création et connexion), déconnexion, suppression du compte, session conservée au rechargement, pseudo synchronisé.
+- **Serveur autoritaire** une fois connecté : Pass, Elo, compteur de 5 parties (start_game), remontée de chaque partie (report_match), historique récupéré sur un autre appareil.
+- **Faille corrigée côté application** : le Pass n'est plus lu dans le stockage de l'appareil (sans compte = Gratuit). **Plus d'activation locale d'un Pass** : un Pass payant ne s'active qu'après un vrai paiement confirmé par le serveur (à venir).
+- Tests : 31/31 (comptes avec faux serveur), + 27 (paliers), 15 (réglages), 7 (carrousel), régression moteur/règles/mobile.
+Pas fait / non testé :
+- Les appels réels du site vers Supabase (réseau bloqué ici) ; l'envoi réel des e-mails (SMTP à régler par toi) ; Google OAuth ; Android : connexion non testée sur téléphone.
+- **Paiements réels** : aucun (comptes marchands Wave / Orange Money / Djamo absents). **Publicités AdMob/AdSense et vidéos récompensées** : non branchées (pas de compte AdMob/AdSense).
+- Limites connues : le serveur ne vérifie pas la légalité des coups (un utilisateur peut envoyer une partie inventée ; l'Elo est plafonné par Pass mais pas anti-triche) ; pas de journalisation côté application ; pas de limitation de tentatives autre que celle de Supabase.
